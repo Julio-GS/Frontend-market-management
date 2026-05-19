@@ -1,0 +1,4251 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "operationId": "HealthController_check",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Health check endpoint",
+        "tags": [
+          "Health"
+        ]
+      }
+    },
+    "/api/v1/auth/login": {
+      "post": {
+        "operationId": "AuthController_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login successful"
+          },
+          "401": {
+            "description": "Invalid credentials"
+          }
+        },
+        "summary": "User login",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/v1/auth/register": {
+      "post": {
+        "operationId": "AuthController_register",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Registration successful"
+          },
+          "409": {
+            "description": "Email already exists"
+          }
+        },
+        "summary": "User registration",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "operationId": "AuthController_refresh",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshTokenDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Token refreshed successfully"
+          },
+          "401": {
+            "description": "Invalid refresh token"
+          }
+        },
+        "summary": "Refresh access token",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "operationId": "AuthController_getCurrentUser",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Current user retrieved"
+          },
+          "401": {
+            "description": "Unauthorized"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get current user",
+        "tags": [
+          "Authentication"
+        ]
+      }
+    },
+    "/api/v1/users": {
+      "post": {
+        "operationId": "UsersController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUserDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "User created successfully"
+          },
+          "409": {
+            "description": "Email already exists"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a new user",
+        "tags": [
+          "Users"
+        ]
+      },
+      "get": {
+        "operationId": "UsersController_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Users retrieved successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get all users",
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/api/v1/users/{id}": {
+      "get": {
+        "operationId": "UsersController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "User found"
+          },
+          "404": {
+            "description": "User not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get user by ID",
+        "tags": [
+          "Users"
+        ]
+      },
+      "patch": {
+        "operationId": "UsersController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "User updated successfully"
+          },
+          "404": {
+            "description": "User not found"
+          },
+          "409": {
+            "description": "Email conflict"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update user",
+        "tags": [
+          "Users"
+        ]
+      },
+      "delete": {
+        "operationId": "UsersController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "User deactivated successfully"
+          },
+          "400": {
+            "description": "Cannot delete last admin"
+          },
+          "404": {
+            "description": "User not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Deactivate user (soft delete)",
+        "tags": [
+          "Users"
+        ]
+      }
+    },
+    "/api/v1/products": {
+      "post": {
+        "operationId": "ProductsController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProductDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Product created successfully"
+          },
+          "409": {
+            "description": "Product with SKU or barcode already exists"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a new product",
+        "tags": [
+          "Products"
+        ]
+      },
+      "get": {
+        "operationId": "ProductsController_findAll",
+        "parameters": [
+          {
+            "name": "categoryId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "isActive",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Products retrieved successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get all products",
+        "tags": [
+          "Products"
+        ]
+      }
+    },
+    "/api/v1/products/total-value": {
+      "get": {
+        "operationId": "ProductsController_getTotalInventoryValue",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Total inventory value retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "totalValue": {
+                      "type": "number",
+                      "example": 125430.5
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get total inventory value",
+        "tags": [
+          "Products"
+        ]
+      }
+    },
+    "/api/v1/products/sku/{sku}": {
+      "get": {
+        "operationId": "ProductsController_findBySku",
+        "parameters": [
+          {
+            "name": "sku",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Product found"
+          },
+          "404": {
+            "description": "Product not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get product by SKU",
+        "tags": [
+          "Products"
+        ]
+      }
+    },
+    "/api/v1/products/barcode/{barcode}": {
+      "get": {
+        "operationId": "ProductsController_findByBarcode",
+        "parameters": [
+          {
+            "name": "barcode",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Product found"
+          },
+          "404": {
+            "description": "Product not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get product by barcode",
+        "tags": [
+          "Products"
+        ]
+      }
+    },
+    "/api/v1/products/{id}": {
+      "get": {
+        "operationId": "ProductsController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Product found"
+          },
+          "404": {
+            "description": "Product not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get product by ID",
+        "tags": [
+          "Products"
+        ]
+      },
+      "patch": {
+        "operationId": "ProductsController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProductDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Product updated successfully"
+          },
+          "404": {
+            "description": "Product not found"
+          },
+          "409": {
+            "description": "SKU or barcode conflict"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update product",
+        "tags": [
+          "Products"
+        ]
+      },
+      "delete": {
+        "operationId": "ProductsController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Product deleted successfully"
+          },
+          "404": {
+            "description": "Product not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Delete product (soft delete)",
+        "tags": [
+          "Products"
+        ]
+      }
+    },
+    "/api/v1/products/{id}/stock": {
+      "patch": {
+        "operationId": "ProductsController_updateStock",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Stock updated successfully"
+          },
+          "404": {
+            "description": "Product not found"
+          },
+          "409": {
+            "description": "Insufficient stock"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update product stock",
+        "tags": [
+          "Products"
+        ]
+      }
+    },
+    "/api/v1/pricing/historia": {
+      "get": {
+        "operationId": "PricingController_getAllPriceHistory",
+        "parameters": [
+          {
+            "name": "producto_id",
+            "required": false,
+            "in": "query",
+            "description": "Filter by product ID",
+            "schema": {
+              "example": "uuid-producto",
+              "type": "string"
+            }
+          },
+          {
+            "name": "fecha_desde",
+            "required": false,
+            "in": "query",
+            "description": "Start date filter",
+            "schema": {
+              "example": "2024-01-01",
+              "type": "string"
+            }
+          },
+          {
+            "name": "fecha_hasta",
+            "required": false,
+            "in": "query",
+            "description": "End date filter",
+            "schema": {
+              "example": "2024-12-31",
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "description": "Page number (default 1)",
+            "schema": {
+              "example": 1,
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "description": "Items per page (default 20, max 100)",
+            "schema": {
+              "example": 20,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Price history list"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List all price history",
+        "tags": [
+          "Pricing"
+        ]
+      }
+    },
+    "/api/v1/pricing/historia/producto/{id}": {
+      "get": {
+        "operationId": "PricingController_getProductPriceHistory",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Product price history"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get price history for a product",
+        "tags": [
+          "Pricing"
+        ]
+      }
+    },
+    "/api/v1/pricing/producto/{id}": {
+      "patch": {
+        "operationId": "PricingController_updateProductPrice",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePrecioDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Price updated"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update price/cost for a product",
+        "tags": [
+          "Pricing"
+        ]
+      }
+    },
+    "/api/v1/pricing/bulk": {
+      "patch": {
+        "operationId": "PricingController_bulkUpdatePrices",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkUpdatePreciosDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Prices updated"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Bulk update prices",
+        "tags": [
+          "Pricing"
+        ]
+      }
+    },
+    "/api/v1/pricing/rubro/{id}/markup": {
+      "get": {
+        "operationId": "PricingController_getRubroMarkup",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Markup retrieved"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get default markup for rubro",
+        "tags": [
+          "Pricing"
+        ]
+      }
+    },
+    "/api/v1/pricing/rubro/{id}/apply-markup": {
+      "post": {
+        "operationId": "PricingController_applyMarkupToRubro",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplyMarkupToRubroDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Markup applied"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Apply markup to all products in rubro",
+        "tags": [
+          "Pricing"
+        ]
+      }
+    },
+    "/api/v1/pricing/calculate": {
+      "post": {
+        "description": "Calculates product price based on cost and markup hierarchy (product > category > global)",
+        "operationId": "PricingController_calculatePrice",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CalculatePriceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Price calculated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PriceCalculationResultDto"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input data"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Calculate price with markup hierarchy",
+        "tags": [
+          "Pricing"
+        ]
+      }
+    },
+    "/api/v1/pricing/markup/{productId}": {
+      "get": {
+        "description": "Returns the markup percentage and source (product/category/global) for a specific product",
+        "operationId": "PricingController_getApplicableMarkup",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Markup retrieved successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "percentage": {
+                      "type": "number",
+                      "example": 30
+                    },
+                    "source": {
+                      "type": "string",
+                      "enum": [
+                        "product",
+                        "category",
+                        "global"
+                      ],
+                      "example": "global"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Product not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get applicable markup for product",
+        "tags": [
+          "Pricing"
+        ]
+      }
+    },
+    "/api/v1/pricing/global-markup": {
+      "put": {
+        "description": "Updates the global default markup percentage. This affects all products without specific product or category markup.",
+        "operationId": "PricingController_updateGlobalMarkup",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateGlobalMarkupDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Global markup updated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Global markup updated to 30%"
+                    },
+                    "percentage": {
+                      "type": "number",
+                      "example": 30
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid markup percentage"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update global markup",
+        "tags": [
+          "Pricing"
+        ]
+      }
+    },
+    "/api/v1/pricing/recalculate/category/{id}": {
+      "post": {
+        "description": "Recalculates prices for all products in a category that rely on category markup (no product-specific markup)",
+        "operationId": "PricingController_recalculateCategoryPrices",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Prices recalculated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Recalculated 15 product prices"
+                    },
+                    "count": {
+                      "type": "number",
+                      "example": 15
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Category not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Recalculate prices for category",
+        "tags": [
+          "Pricing"
+        ]
+      }
+    },
+    "/api/v1/pricing/recalculate/global": {
+      "post": {
+        "description": "Recalculates prices for all products that rely on global markup (no product or category markup)",
+        "operationId": "PricingController_recalculateGlobalPrices",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Prices recalculated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Recalculated 50 product prices"
+                    },
+                    "count": {
+                      "type": "number",
+                      "example": 50
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Recalculate all prices",
+        "tags": [
+          "Pricing"
+        ]
+      }
+    },
+    "/api/v1/pricing/recalculate/product/{id}": {
+      "post": {
+        "description": "Recalculates price for a specific product based on its cost and applicable markup",
+        "operationId": "PricingController_recalculateProductPrice",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Product price recalculated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Product price recalculated successfully"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Product not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Recalculate single product price",
+        "tags": [
+          "Pricing"
+        ]
+      }
+    },
+    "/api/v1/sync/batch-push": {
+      "post": {
+        "operationId": "SyncController_batchPush",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BatchPushDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Batch procesado exitosamente"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Recibir lote de operaciones offline desde Electron",
+        "tags": [
+          "Sync (Offline-First)"
+        ]
+      }
+    },
+    "/api/v1/sync/pull": {
+      "get": {
+        "operationId": "SyncController_pullChanges",
+        "parameters": [
+          {
+            "name": "since",
+            "required": false,
+            "in": "query",
+            "description": "ISO date string de la última sincronización",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Delta obtenido exitosamente"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Obtener delta de actualizaciones (tablas maestras) para Electron",
+        "tags": [
+          "Sync (Offline-First)"
+        ]
+      }
+    },
+    "/api/v1/ventas": {
+      "post": {
+        "operationId": "SalesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateVentaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Sale created successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create sale",
+        "tags": [
+          "Sales"
+        ]
+      },
+      "get": {
+        "operationId": "SalesController_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Sales retrieved successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List sales",
+        "tags": [
+          "Sales"
+        ]
+      }
+    },
+    "/api/v1/ventas/ticket/{numero}": {
+      "get": {
+        "operationId": "SalesController_findByNumeroTicket",
+        "parameters": [
+          {
+            "name": "numero",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sale found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get sale by ticket number",
+        "tags": [
+          "Sales"
+        ]
+      }
+    },
+    "/api/v1/ventas/caja/{id}": {
+      "get": {
+        "operationId": "SalesController_findByCajaHoy",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sales by cash register retrieved"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List sales by cash register for today",
+        "tags": [
+          "Sales"
+        ]
+      }
+    },
+    "/api/v1/ventas/{id}": {
+      "get": {
+        "operationId": "SalesController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sale found"
+          },
+          "404": {
+            "description": "Sale not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get sale by ID",
+        "tags": [
+          "Sales"
+        ]
+      }
+    },
+    "/api/v1/ventas/{id}/anular": {
+      "post": {
+        "operationId": "SalesController_anular",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AnularVentaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sale canceled successfully"
+          },
+          "404": {
+            "description": "Sale not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Cancel sale",
+        "tags": [
+          "Sales"
+        ]
+      }
+    },
+    "/api/v1/promociones": {
+      "get": {
+        "operationId": "PromocionesController_findAll",
+        "parameters": [
+          {
+            "name": "activo",
+            "required": false,
+            "in": "query",
+            "description": "Filter by active status",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "solo_vigentes",
+            "required": false,
+            "in": "query",
+            "description": "Filter only currently active promotions",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "tipo",
+            "required": false,
+            "in": "query",
+            "description": "Filter by promotion type",
+            "schema": {
+              "enum": [
+                "descuento_porcentaje",
+                "descuento_monto",
+                "2x1",
+                "precio_especial"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Promotions list"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "List all promotions",
+        "tags": [
+          "Promociones"
+        ]
+      },
+      "post": {
+        "operationId": "PromocionesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreatePromocionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Promotion created"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create a new promotion",
+        "tags": [
+          "Promociones"
+        ]
+      }
+    },
+    "/api/v1/promociones/vigentes": {
+      "get": {
+        "operationId": "PromocionesController_findVigentes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Active promotions"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get currently active promotions",
+        "tags": [
+          "Promociones"
+        ]
+      }
+    },
+    "/api/v1/promociones/{id}": {
+      "get": {
+        "operationId": "PromocionesController_findById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Promotion details"
+          },
+          "404": {
+            "description": "Promotion not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get a promotion by ID",
+        "tags": [
+          "Promociones"
+        ]
+      },
+      "patch": {
+        "operationId": "PromocionesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePromocionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Promotion updated"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update a promotion",
+        "tags": [
+          "Promociones"
+        ]
+      },
+      "delete": {
+        "operationId": "PromocionesController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Promotion deleted"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Soft delete a promotion",
+        "tags": [
+          "Promociones"
+        ]
+      }
+    },
+    "/api/v1/promociones/{id}/productos": {
+      "get": {
+        "operationId": "PromocionesController_getProductos",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Product IDs"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get products in a promotion",
+        "tags": [
+          "Promociones"
+        ]
+      },
+      "post": {
+        "operationId": "PromocionesController_addProductos",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddProductsToPromocionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Products added"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Add products to promotion",
+        "tags": [
+          "Promociones"
+        ]
+      },
+      "delete": {
+        "operationId": "PromocionesController_removeProductos",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddProductsToPromocionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Products removed"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Remove products from promotion",
+        "tags": [
+          "Promociones"
+        ]
+      }
+    },
+    "/api/v1/inventory/movement": {
+      "post": {
+        "operationId": "InventoryController_createMovement",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateMovementDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Movement created successfully"
+          },
+          "400": {
+            "description": "Invalid movement data"
+          },
+          "404": {
+            "description": "Product not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create an inventory movement",
+        "tags": [
+          "Inventory"
+        ]
+      }
+    },
+    "/api/v1/inventory/adjust": {
+      "post": {
+        "operationId": "InventoryController_adjustStock",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StockAdjustmentDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Stock adjusted successfully"
+          },
+          "400": {
+            "description": "Invalid adjustment data"
+          },
+          "404": {
+            "description": "Product not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Adjust product stock",
+        "tags": [
+          "Inventory"
+        ]
+      }
+    },
+    "/api/v1/inventory/bulk-movement": {
+      "post": {
+        "operationId": "InventoryController_createBulkMovement",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BulkMovementDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Bulk movement created successfully"
+          },
+          "207": {
+            "description": "Partial success - some items failed"
+          },
+          "400": {
+            "description": "Validation error or invalid request"
+          },
+          "401": {
+            "description": "Unauthorized"
+          },
+          "403": {
+            "description": "Forbidden - insufficient role"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create bulk inventory movements for multiple products",
+        "tags": [
+          "Inventory"
+        ]
+      }
+    },
+    "/api/v1/inventory/movements": {
+      "get": {
+        "operationId": "InventoryController_getAllMovements",
+        "parameters": [
+          {
+            "name": "type",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "startDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "endDate",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Movements retrieved successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get all inventory movements",
+        "tags": [
+          "Inventory"
+        ]
+      }
+    },
+    "/api/v1/inventory/low-stock": {
+      "get": {
+        "operationId": "InventoryController_getLowStockProducts",
+        "parameters": [
+          {
+            "name": "threshold",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Low stock products retrieved successfully"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get products with low stock",
+        "tags": [
+          "Inventory"
+        ]
+      }
+    },
+    "/api/v1/inventory/movements/{productId}": {
+      "get": {
+        "operationId": "InventoryController_getProductHistory",
+        "parameters": [
+          {
+            "name": "productId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Product history retrieved successfully"
+          },
+          "404": {
+            "description": "Product not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get inventory movement history for a product",
+        "tags": [
+          "Inventory"
+        ]
+      }
+    },
+    "/api/v1/lotes": {
+      "get": {
+        "operationId": "LotesController_findAll",
+        "parameters": [
+          {
+            "name": "producto_id",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "activo",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "solo_con_stock",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of lotes"
+          }
+        },
+        "summary": "List all lotes",
+        "tags": [
+          "lotes"
+        ]
+      },
+      "post": {
+        "operationId": "LotesController_create",
+        "parameters": [],
+        "responses": {
+          "201": {
+            "description": "Lote created"
+          }
+        },
+        "summary": "Create lote",
+        "tags": [
+          "lotes"
+        ]
+      }
+    },
+    "/api/v1/proximos-vencer": {
+      "get": {
+        "operationId": "LotesController_getProximosVencer",
+        "parameters": [
+          {
+            "name": "dias",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Get lots expiring soon",
+        "tags": [
+          "lotes"
+        ]
+      }
+    },
+    "/api/v1/vencidos": {
+      "get": {
+        "operationId": "LotesController_getVencidos",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Get expired lots",
+        "tags": [
+          "lotes"
+        ]
+      }
+    },
+    "/api/v1/lotes/{id}": {
+      "get": {
+        "operationId": "LotesController_findById",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lote found"
+          },
+          "404": {
+            "description": "Lote not found"
+          }
+        },
+        "summary": "Get lote by ID",
+        "tags": [
+          "lotes"
+        ]
+      },
+      "patch": {
+        "operationId": "LotesController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lote updated"
+          }
+        },
+        "summary": "Update lote",
+        "tags": [
+          "lotes"
+        ]
+      },
+      "delete": {
+        "operationId": "LotesController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Lote deleted"
+          }
+        },
+        "summary": "Soft delete lote",
+        "tags": [
+          "lotes"
+        ]
+      }
+    },
+    "/api/v1/reports/stock-actual": {
+      "get": {
+        "operationId": "ReportsController_getStockActual",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Current stock report data"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Get current stock report",
+        "tags": [
+          "Reports"
+        ]
+      }
+    },
+    "/api/v1/reports/productos-proximos-vencer": {
+      "get": {
+        "operationId": "ReportsController_getProximosVencer",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Reports"
+        ]
+      }
+    },
+    "/api/v1/reports/productos-sin-movimiento": {
+      "get": {
+        "operationId": "ReportsController_getSinMovimiento",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Reports"
+        ]
+      }
+    },
+    "/api/v1/reports/promociones-vigentes": {
+      "get": {
+        "operationId": "ReportsController_getPromocionesVigentes",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Reports"
+        ]
+      }
+    },
+    "/api/v1/reports/ventas-diarias": {
+      "get": {
+        "operationId": "ReportsController_getVentasDiarias",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Reports"
+        ]
+      }
+    },
+    "/api/v1/reports/efectividad-promociones": {
+      "get": {
+        "operationId": "ReportsController_getEfectividadPromociones",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Reports"
+        ]
+      }
+    },
+    "/api/v1/reports/sales-trends": {
+      "get": {
+        "operationId": "ReportsController_getSalesTrends",
+        "parameters": [
+          {
+            "name": "days",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Reports"
+        ]
+      }
+    },
+    "/api/v1/reports/export-pdf": {
+      "post": {
+        "operationId": "ReportsController_exportPdf",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportReportDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Reports"
+        ]
+      }
+    },
+    "/api/v1/reports/export-excel": {
+      "post": {
+        "operationId": "ReportsController_exportExcel",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExportReportDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "tags": [
+          "Reports"
+        ]
+      }
+    },
+    "/api/v1/unidades-medida": {
+      "get": {
+        "operationId": "UnidadesMedidaController_findAll",
+        "parameters": [
+          {
+            "name": "activo",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "tipo",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "unidad",
+                "peso",
+                "volumen",
+                "longitud"
+              ],
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of unidades de medida"
+          }
+        },
+        "summary": "List all unidades de medida",
+        "tags": [
+          "unidades-medida"
+        ]
+      },
+      "post": {
+        "operationId": "UnidadesMedidaController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateUnidadMedidaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "description": "Bad request"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create new unidad de medida",
+        "tags": [
+          "unidades-medida"
+        ]
+      }
+    },
+    "/api/v1/unidades-medida/{id}": {
+      "get": {
+        "operationId": "UnidadesMedidaController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Unidad de medida found"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        },
+        "summary": "Get one unidad de medida by ID",
+        "tags": [
+          "unidades-medida"
+        ]
+      },
+      "patch": {
+        "operationId": "UnidadesMedidaController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUnidadMedidaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update unidad de medida",
+        "tags": [
+          "unidades-medida"
+        ]
+      },
+      "delete": {
+        "operationId": "UnidadesMedidaController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Soft delete unidad de medida",
+        "tags": [
+          "unidades-medida"
+        ]
+      }
+    },
+    "/api/v1/proveedores": {
+      "get": {
+        "operationId": "ProveedoresController_findAll",
+        "parameters": [
+          {
+            "name": "search",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "activo",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of proveedores"
+          }
+        },
+        "summary": "List all proveedores",
+        "tags": [
+          "proveedores"
+        ]
+      },
+      "post": {
+        "operationId": "ProveedoresController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProveedorDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "description": "Bad request"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create new proveedor",
+        "tags": [
+          "proveedores"
+        ]
+      }
+    },
+    "/api/v1/proveedores/search": {
+      "get": {
+        "operationId": "ProveedoresController_search",
+        "parameters": [
+          {
+            "name": "q",
+            "required": true,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Search results"
+          }
+        },
+        "summary": "Search proveedores by name or razon_social",
+        "tags": [
+          "proveedores"
+        ]
+      }
+    },
+    "/api/v1/proveedores/{id}": {
+      "get": {
+        "operationId": "ProveedoresController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Proveedor found"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        },
+        "summary": "Get one proveedor by ID",
+        "tags": [
+          "proveedores"
+        ]
+      },
+      "patch": {
+        "operationId": "ProveedoresController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateProveedorDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update proveedor",
+        "tags": [
+          "proveedores"
+        ]
+      },
+      "delete": {
+        "operationId": "ProveedoresController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Soft delete proveedor",
+        "tags": [
+          "proveedores"
+        ]
+      }
+    },
+    "/api/v1/rubros": {
+      "get": {
+        "operationId": "RubrosController_findAll",
+        "parameters": [
+          {
+            "name": "parent_id",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "nivel",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "activo",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of rubros"
+          }
+        },
+        "summary": "List all rubros",
+        "tags": [
+          "rubros"
+        ]
+      },
+      "post": {
+        "operationId": "RubrosController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateRubroDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created"
+          },
+          "400": {
+            "description": "Bad request"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Create new rubro",
+        "tags": [
+          "rubros"
+        ]
+      }
+    },
+    "/api/v1/rubros/tree": {
+      "get": {
+        "operationId": "RubrosController_findTree",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Tree of rubros"
+          }
+        },
+        "summary": "Get hierarchical tree of rubros",
+        "tags": [
+          "rubros"
+        ]
+      }
+    },
+    "/api/v1/rubros/{id}": {
+      "get": {
+        "operationId": "RubrosController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Rubro found"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        },
+        "summary": "Get one rubro by ID",
+        "tags": [
+          "rubros"
+        ]
+      },
+      "patch": {
+        "operationId": "RubrosController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateRubroDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Updated"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update rubro",
+        "tags": [
+          "rubros"
+        ]
+      },
+      "delete": {
+        "operationId": "RubrosController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Deleted"
+          },
+          "400": {
+            "description": "Has active children"
+          },
+          "404": {
+            "description": "Not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Soft delete rubro (validates no active children)",
+        "tags": [
+          "rubros"
+        ]
+      }
+    },
+    "/api/v1/rubros/{id}/children": {
+      "get": {
+        "operationId": "RubrosController_findChildren",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of child rubros"
+          }
+        },
+        "summary": "Get children of a rubro",
+        "tags": [
+          "rubros"
+        ]
+      }
+    },
+    "/api/v1/rubros/{id}/markup": {
+      "put": {
+        "description": "Updates rubro markup and triggers price recalculation for all products in the rubro",
+        "operationId": "RubrosController_updateRubroMarkup",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMarkupDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Rubro markup updated and prices recalculated"
+          },
+          "404": {
+            "description": "Rubro not found"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Update rubro markup",
+        "tags": [
+          "rubros"
+        ]
+      }
+    },
+    "/api/v1/devoluciones": {
+      "post": {
+        "operationId": "DevolucionesController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateDevolucionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Devoluciones"
+        ]
+      },
+      "get": {
+        "operationId": "DevolucionesController_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Devoluciones"
+        ]
+      }
+    },
+    "/api/v1/devoluciones/procesar": {
+      "post": {
+        "operationId": "DevolucionesController_procesarDevolucion",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProcesarDevolucionDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Devoluciones"
+        ]
+      }
+    },
+    "/api/v1/devoluciones/{id}": {
+      "get": {
+        "operationId": "DevolucionesController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Devoluciones"
+        ]
+      }
+    },
+    "/api/v1/devoluciones/venta/{id}": {
+      "get": {
+        "operationId": "DevolucionesController_findByVenta",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Devoluciones"
+        ]
+      }
+    },
+    "/api/v1/cajas": {
+      "post": {
+        "operationId": "CajasController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCajaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Cajas"
+        ]
+      },
+      "get": {
+        "operationId": "CajasController_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Cajas"
+        ]
+      }
+    },
+    "/api/v1/cajas/{id}": {
+      "get": {
+        "operationId": "CajasController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Cajas"
+        ]
+      },
+      "patch": {
+        "operationId": "CajasController_update",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCajaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Cajas"
+        ]
+      },
+      "delete": {
+        "operationId": "CajasController_remove",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "Cajas"
+        ]
+      }
+    },
+    "/api/v1/movimientos-caja": {
+      "post": {
+        "operationId": "MovimientosCajaController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateMovimientoCajaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MovimientosCaja"
+        ]
+      },
+      "get": {
+        "operationId": "MovimientosCajaController_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MovimientosCaja"
+        ]
+      }
+    },
+    "/api/v1/movimientos-caja/{id}": {
+      "get": {
+        "operationId": "MovimientosCajaController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "MovimientosCaja"
+        ]
+      }
+    },
+    "/api/v1/cierres-caja": {
+      "post": {
+        "operationId": "CierresCajaController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateCierreCajaDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "CierresCaja"
+        ]
+      },
+      "get": {
+        "operationId": "CierresCajaController_findAll",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "CierresCaja"
+        ]
+      }
+    },
+    "/api/v1/cierres-caja/{id}": {
+      "get": {
+        "operationId": "CierresCajaController_findOne",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "CierresCaja"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "Omnia Management System API",
+    "description": "Backend API for Omnia supermarket management system",
+    "version": "1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "type": "http"
+      }
+    },
+    "schemas": {
+      "LoginDto": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "example": "admin"
+          },
+          "password": {
+            "type": "string",
+            "example": "Admin123!"
+          }
+        },
+        "required": [
+          "username",
+          "password"
+        ]
+      },
+      "RegisterDto": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "example": "johndoe"
+          },
+          "email": {
+            "type": "string",
+            "example": "john.doe@omnia.com"
+          },
+          "password": {
+            "type": "string",
+            "example": "SecurePassword123!"
+          },
+          "firstName": {
+            "type": "string",
+            "example": "John"
+          },
+          "lastName": {
+            "type": "string",
+            "example": "Doe"
+          },
+          "role": {
+            "type": "string",
+            "example": "cajero",
+            "enum": [
+              "admin",
+              "encargado",
+              "cajero"
+            ]
+          }
+        },
+        "required": [
+          "username",
+          "email",
+          "password",
+          "firstName",
+          "lastName",
+          "role"
+        ]
+      },
+      "RefreshTokenDto": {
+        "type": "object",
+        "properties": {
+          "refresh_token": {
+            "type": "string",
+            "example": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+          }
+        },
+        "required": [
+          "refresh_token"
+        ]
+      },
+      "CreateUserDto": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "example": "johndoe"
+          },
+          "email": {
+            "type": "string",
+            "example": "john.doe@omnia.com"
+          },
+          "password": {
+            "type": "string",
+            "example": "SecurePassword123!"
+          },
+          "firstName": {
+            "type": "string",
+            "example": "John"
+          },
+          "lastName": {
+            "type": "string",
+            "example": "Doe"
+          },
+          "role": {
+            "type": "string",
+            "example": "cajero",
+            "enum": [
+              "admin",
+              "encargado",
+              "cajero"
+            ]
+          }
+        },
+        "required": [
+          "username",
+          "email",
+          "password",
+          "firstName",
+          "lastName",
+          "role"
+        ]
+      },
+      "UpdateUserDto": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "example": "johndoe"
+          },
+          "email": {
+            "type": "string",
+            "example": "john.doe@omnia.com"
+          },
+          "firstName": {
+            "type": "string",
+            "example": "John"
+          },
+          "lastName": {
+            "type": "string",
+            "example": "Doe"
+          },
+          "role": {
+            "type": "string",
+            "example": "cajero",
+            "enum": [
+              "admin",
+              "encargado",
+              "cajero"
+            ]
+          },
+          "isActive": {
+            "type": "boolean",
+            "example": true
+          }
+        }
+      },
+      "CreateProductDto": {
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "example": "COCA-2.25L"
+          },
+          "codigo_alternativo": {
+            "type": "string",
+            "example": "Coca Cola 2.25 litros"
+          },
+          "codigo_barras": {
+            "type": "string",
+            "example": "7790895001567"
+          },
+          "detalle": {
+            "type": "string",
+            "example": "Coca Cola 2.25L"
+          },
+          "proveedor_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "rubro_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unidad_medida_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "contenido": {
+            "type": "number",
+            "example": 2.25
+          },
+          "es_codigo_especial": {
+            "type": "boolean",
+            "description": "F/V/P/C code - Fresh/Vegetables/Produce/Cheese"
+          },
+          "requiere_precio_manual": {
+            "type": "boolean",
+            "description": "Requires manual price entry"
+          },
+          "maneja_lotes": {
+            "type": "boolean",
+            "description": "Uses batch/lote tracking"
+          },
+          "costo": {
+            "type": "number",
+            "example": 850
+          },
+          "iva": {
+            "type": "number",
+            "example": 21
+          },
+          "precio_venta": {
+            "type": "number",
+            "example": 1200
+          },
+          "stock_minimo": {
+            "type": "number",
+            "example": 20
+          },
+          "maneja_stock": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "codigo",
+          "detalle"
+        ]
+      },
+      "UpdateProductDto": {
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "example": "COCA-2.25L"
+          },
+          "codigo_alternativo": {
+            "type": "string",
+            "example": "Coca Cola 2.25 litros"
+          },
+          "codigo_barras": {
+            "type": "string",
+            "example": "7790895001567"
+          },
+          "detalle": {
+            "type": "string",
+            "example": "Coca Cola 2.25L"
+          },
+          "proveedor_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "rubro_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unidad_medida_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "contenido": {
+            "type": "number",
+            "example": 2.25
+          },
+          "es_codigo_especial": {
+            "type": "boolean",
+            "description": "F/V/P/C code - Fresh/Vegetables/Produce/Cheese"
+          },
+          "requiere_precio_manual": {
+            "type": "boolean",
+            "description": "Requires manual price entry"
+          },
+          "maneja_lotes": {
+            "type": "boolean",
+            "description": "Uses batch/lote tracking"
+          },
+          "costo": {
+            "type": "number",
+            "example": 850
+          },
+          "iva": {
+            "type": "number",
+            "example": 21
+          },
+          "precio_venta": {
+            "type": "number",
+            "example": 1200
+          },
+          "stock_minimo": {
+            "type": "number",
+            "example": 20
+          },
+          "maneja_stock": {
+            "type": "boolean",
+            "default": true
+          }
+        }
+      },
+      "UpdatePrecioDto": {
+        "type": "object",
+        "properties": {
+          "nuevo_costo": {
+            "type": "number",
+            "description": "New cost value",
+            "example": 150,
+            "minimum": 0
+          },
+          "nuevo_precio": {
+            "type": "number",
+            "description": "New price value",
+            "example": 299.99,
+            "minimum": 0
+          },
+          "motivo": {
+            "type": "string",
+            "description": "Reason for price change",
+            "example": "Ajuste por aumento de costos del proveedor"
+          }
+        }
+      },
+      "BulkUpdateItemDto": {
+        "type": "object",
+        "properties": {
+          "producto_id": {
+            "type": "string",
+            "description": "Product UUID",
+            "example": "uuid-here"
+          },
+          "nuevo_costo": {
+            "type": "number",
+            "description": "New cost value",
+            "example": 150,
+            "minimum": 0
+          },
+          "nuevo_precio": {
+            "type": "number",
+            "description": "New price value",
+            "example": 299.99,
+            "minimum": 0
+          },
+          "motivo": {
+            "type": "string",
+            "description": "Reason for price change",
+            "example": "Ajuste seasonal"
+          }
+        },
+        "required": [
+          "producto_id"
+        ]
+      },
+      "BulkUpdatePreciosDto": {
+        "type": "object",
+        "properties": {
+          "updates": {
+            "description": "Array of price updates",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BulkUpdateItemDto"
+            }
+          }
+        },
+        "required": [
+          "updates"
+        ]
+      },
+      "ApplyMarkupToRubroDto": {
+        "type": "object",
+        "properties": {
+          "markup": {
+            "type": "number",
+            "description": "Markup percentage to apply",
+            "example": 35,
+            "minimum": 0
+          }
+        },
+        "required": [
+          "markup"
+        ]
+      },
+      "CalculatePriceDto": {
+        "type": "object",
+        "properties": {
+          "cost": {
+            "type": "number",
+            "description": "Product cost",
+            "example": 100,
+            "minimum": 0
+          },
+          "productId": {
+            "type": "string",
+            "description": "Product ID (optional, for product-specific markup)",
+            "example": "clxxxxx"
+          },
+          "categoryId": {
+            "type": "string",
+            "description": "Category ID (optional, for category-specific markup)",
+            "example": "clxxxxx"
+          }
+        },
+        "required": [
+          "cost"
+        ]
+      },
+      "PriceCalculationResultDto": {
+        "type": "object",
+        "properties": {
+          "calculatedPrice": {
+            "type": "number",
+            "description": "Calculated price (cost * (1 + markup%))",
+            "example": 130.5
+          },
+          "suggestedPrice": {
+            "type": "number",
+            "description": "Suggested price with smart rounding applied",
+            "example": 130
+          },
+          "markupPercentage": {
+            "type": "number",
+            "description": "Markup percentage used in calculation",
+            "example": 30
+          },
+          "markupSource": {
+            "type": "string",
+            "description": "Source of the markup used",
+            "enum": [
+              "product",
+              "category",
+              "global"
+            ],
+            "example": "global"
+          }
+        },
+        "required": [
+          "calculatedPrice",
+          "suggestedPrice",
+          "markupPercentage",
+          "markupSource"
+        ]
+      },
+      "UpdateGlobalMarkupDto": {
+        "type": "object",
+        "properties": {
+          "markup": {
+            "type": "number",
+            "description": "Global markup percentage (0-1000)",
+            "example": 30,
+            "minimum": 0,
+            "maximum": 1000
+          }
+        },
+        "required": [
+          "markup"
+        ]
+      },
+      "BatchPushDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "TicketItemDto": {
+        "type": "object",
+        "properties": {
+          "producto_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lote_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "cantidad": {
+            "type": "number",
+            "example": 2.5
+          },
+          "precio_manual": {
+            "type": "number",
+            "example": 1000
+          }
+        },
+        "required": [
+          "producto_id",
+          "cantidad"
+        ]
+      },
+      "MedioPagoDto": {
+        "type": "object",
+        "properties": {
+          "medio_pago": {
+            "type": "string",
+            "enum": [
+              "efectivo",
+              "debito",
+              "credito",
+              "transferencia",
+              "qr"
+            ]
+          },
+          "monto": {
+            "type": "number",
+            "example": 5000
+          }
+        },
+        "required": [
+          "medio_pago",
+          "monto"
+        ]
+      },
+      "CreateVentaDto": {
+        "type": "object",
+        "properties": {
+          "caja_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "transaccion_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TicketItemDto"
+            }
+          },
+          "medios_pago": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MedioPagoDto"
+            }
+          },
+          "observaciones": {
+            "type": "string",
+            "example": "Venta mostrador turno mañana"
+          }
+        },
+        "required": [
+          "caja_id",
+          "items",
+          "medios_pago"
+        ]
+      },
+      "AnularVentaDto": {
+        "type": "object",
+        "properties": {
+          "motivo_anulacion": {
+            "type": "string",
+            "minLength": 10,
+            "example": "Cliente solicitó anulación por error de carga"
+          }
+        },
+        "required": [
+          "motivo_anulacion"
+        ]
+      },
+      "CreatePromocionDto": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "description": "Promotion name",
+            "example": "Descuento 20% en productos de limpieza"
+          },
+          "descripcion": {
+            "type": "string",
+            "description": "Promotion description",
+            "example": "Promoción válida solo los domingos"
+          },
+          "tipo": {
+            "type": "string",
+            "description": "Promotion type",
+            "enum": [
+              "descuento_porcentaje",
+              "descuento_monto",
+              "2x1",
+              "precio_especial"
+            ],
+            "example": "descuento_porcentaje"
+          },
+          "valor_descuento": {
+            "type": "number",
+            "description": "Discount value (for porcentaje or monto types)",
+            "example": 20
+          },
+          "cantidad_requerida": {
+            "type": "number",
+            "description": "Required quantity (for cantidad_por_cantidad type)",
+            "example": 2
+          },
+          "cantidad_bonificada": {
+            "type": "number",
+            "description": "Bonus quantity (for cantidad_por_cantidad type)",
+            "example": 1
+          },
+          "precio_especial": {
+            "type": "number",
+            "description": "Special price (for precio_especial type)",
+            "example": 99.99
+          },
+          "fecha_inicio": {
+            "type": "string",
+            "description": "Start date",
+            "example": "2024-01-01"
+          },
+          "fecha_fin": {
+            "type": "string",
+            "description": "End date",
+            "example": "2024-12-31"
+          },
+          "dias_semana": {
+            "description": "Days of week (0=Sunday, 1=Monday, etc.)",
+            "example": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "hora_inicio": {
+            "type": "string",
+            "description": "Start time (HH:mm)",
+            "example": "08:00"
+          },
+          "hora_fin": {
+            "type": "string",
+            "description": "End time (HH:mm)",
+            "example": "22:00"
+          },
+          "cantidad_maxima_cliente": {
+            "type": "number",
+            "description": "Max quantity per customer",
+            "example": 5
+          },
+          "acumulable": {
+            "type": "boolean",
+            "description": "Can be stacked with other promotions (only for jubilado)",
+            "example": false
+          },
+          "prioridad": {
+            "type": "number",
+            "description": "Priority (higher = more important)",
+            "example": 0
+          },
+          "productos_ids": {
+            "description": "Product IDs to apply promotion",
+            "example": [
+              "uuid-1",
+              "uuid-2"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "nombre",
+          "tipo",
+          "fecha_inicio",
+          "fecha_fin"
+        ]
+      },
+      "UpdatePromocionDto": {
+        "type": "object",
+        "properties": {
+          "nombre": {
+            "type": "string",
+            "description": "Promotion name"
+          },
+          "descripcion": {
+            "type": "string",
+            "description": "Promotion description"
+          },
+          "tipo": {
+            "type": "string",
+            "description": "Promotion type",
+            "enum": [
+              "descuento_porcentaje",
+              "descuento_monto",
+              "2x1",
+              "precio_especial"
+            ]
+          },
+          "valor_descuento": {
+            "type": "number"
+          },
+          "cantidad_requerida": {
+            "type": "number"
+          },
+          "cantidad_bonificada": {
+            "type": "number"
+          },
+          "precio_especial": {
+            "type": "number"
+          },
+          "fecha_inicio": {
+            "type": "string"
+          },
+          "fecha_fin": {
+            "type": "string"
+          },
+          "dias_semana": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "hora_inicio": {
+            "type": "string"
+          },
+          "hora_fin": {
+            "type": "string"
+          },
+          "cantidad_maxima_cliente": {
+            "type": "number"
+          },
+          "acumulable": {
+            "type": "boolean"
+          },
+          "activo": {
+            "type": "boolean"
+          },
+          "prioridad": {
+            "type": "number"
+          }
+        }
+      },
+      "AddProductsToPromocionDto": {
+        "type": "object",
+        "properties": {
+          "productos_ids": {
+            "description": "Product IDs to add",
+            "example": [
+              "uuid-1",
+              "uuid-2"
+            ],
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "productos_ids"
+        ]
+      },
+      "CreateMovementDto": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "example": "550e8400-e29b-41d4-a716-446655440000"
+          },
+          "type": {
+            "type": "string",
+            "example": "ENTRY",
+            "enum": [
+              "ENTRY",
+              "EXIT",
+              "ADJUSTMENT"
+            ]
+          },
+          "quantity": {
+            "type": "number",
+            "example": 10,
+            "description": "Quantity to add (positive) or subtract (negative)"
+          },
+          "reason": {
+            "type": "string",
+            "example": "Stock replenishment"
+          },
+          "reference": {
+            "type": "string",
+            "example": "PO-2024-001"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "deviceId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "productId",
+          "type",
+          "quantity"
+        ]
+      },
+      "StockAdjustmentDto": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "example": "550e8400-e29b-41d4-a716-446655440000"
+          },
+          "newStock": {
+            "type": "number",
+            "example": 50,
+            "description": "New stock value to set (can be negative for offline scenarios)"
+          },
+          "reason": {
+            "type": "string",
+            "example": "Physical inventory count"
+          },
+          "notes": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string"
+          },
+          "deviceId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "productId",
+          "newStock"
+        ]
+      },
+      "BulkMovementItemDto": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "type": "string",
+            "example": "550e8400-e29b-41d4-a716-446655440000"
+          },
+          "stockQuantity": {
+            "type": "number",
+            "example": 10,
+            "description": "Stock change (positive to add, negative to subtract)"
+          },
+          "newPrice": {
+            "type": "number",
+            "example": 150,
+            "description": "New price (optional - if omitted, price unchanged)"
+          },
+          "movementType": {
+            "type": "string",
+            "enum": [
+              "ENTRY",
+              "EXIT",
+              "ADJUSTMENT"
+            ]
+          },
+          "setStockTo": {
+            "type": "number",
+            "example": 50,
+            "description": "Set exact stock value (overrides stockQuantity if provided)"
+          },
+          "enabled": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "productId"
+        ]
+      },
+      "BulkMovementDto": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "description": "Array of movement items",
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BulkMovementItemDto"
+            }
+          },
+          "reason": {
+            "type": "string",
+            "example": "Stock replenishment"
+          },
+          "reference": {
+            "type": "string",
+            "example": "PO-2024-001"
+          },
+          "notes": {
+            "type": "string",
+            "example": "Additional notes"
+          },
+          "continueOnError": {
+            "type": "boolean",
+            "description": "If true, continues processing even if some items fail"
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "ExportReportDto": {
+        "type": "object",
+        "properties": {
+          "reportType": {
+            "type": "string",
+            "enum": [
+              "stock_actual",
+              "proximos_vencer",
+              "sin_movimiento",
+              "promociones_vigentes",
+              "ventas_diarias",
+              "efectividad_promociones",
+              "sales_receipt"
+            ]
+          },
+          "filters": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "titulo": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "ventaId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "reportType"
+        ]
+      },
+      "CreateUnidadMedidaDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdateUnidadMedidaDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateProveedorDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdateProveedorDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateRubroDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdateRubroDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdateMarkupDto": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Product or Category ID",
+            "example": "clxxxxx"
+          },
+          "markup": {
+            "type": "number",
+            "description": "Markup percentage (0-1000). Set to null to remove specific markup and inherit from parent level.",
+            "example": 35,
+            "minimum": 0,
+            "maximum": 1000,
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "markup"
+        ]
+      },
+      "CreateDevolucionDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "ProcesarDevolucionDto": {
+        "type": "object",
+        "properties": {
+          "ventaId": {
+            "type": "string",
+            "description": "ID de la venta original",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "productoId": {
+            "type": "string",
+            "description": "ID del producto a devolver",
+            "example": "123e4567-e89b-12d3-a456-426614174001"
+          },
+          "cantidadDevuelta": {
+            "type": "number",
+            "description": "Cantidad de unidades a devolver",
+            "example": 3,
+            "minimum": 1
+          },
+          "motivoDevolucion": {
+            "type": "string",
+            "description": "Motivo de la devolución (mínimo 10 caracteres)",
+            "example": "Producto defectuoso - embalaje roto",
+            "minLength": 10
+          }
+        },
+        "required": [
+          "ventaId",
+          "productoId",
+          "cantidadDevuelta",
+          "motivoDevolucion"
+        ]
+      },
+      "CreateCajaDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "UpdateCajaDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateMovimientoCajaDto": {
+        "type": "object",
+        "properties": {}
+      },
+      "CreateCierreCajaDto": {
+        "type": "object",
+        "properties": {}
+      }
+    }
+  }
+}
