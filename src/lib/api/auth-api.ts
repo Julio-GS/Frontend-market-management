@@ -1,6 +1,7 @@
 import type { components } from './generated/openapi-types';
 
 export type LoginDto = components['schemas']['LoginDto'];
+export type RegisterDto = components['schemas']['RegisterDto'];
 export type RefreshTokenDto = components['schemas']['RefreshTokenDto'];
 
 export type Rol = components['schemas']['RegisterDto']['role'];
@@ -10,6 +11,7 @@ export interface UsuarioAuth {
   username: string;
   email?: string | null;
   nombre_completo: string | null;
+  role?: Rol;
   rol: Rol;
   activo: boolean;
   created_at: string | Date | null;
@@ -24,6 +26,7 @@ export interface AuthLoginResponse {
 
 export interface AuthRefreshResponse {
   access_token: string;
+  refresh_token?: string;
 }
 
 type RequestClient = {
@@ -44,6 +47,14 @@ async function parseResponseOrThrow<T>(response: Response): Promise<T> {
   return payload as T;
 }
 
+function normalizeUsuarioAuth(user: UsuarioAuth & { role?: Rol }): UsuarioAuth {
+  return {
+    ...user,
+    rol: user.rol ?? user.role ?? 'cajero',
+    role: user.role ?? user.rol,
+  };
+}
+
 export function createAuthApi(client: RequestClient) {
   return {
     async login(credentials: LoginDto): Promise<AuthLoginResponse> {
@@ -52,7 +63,24 @@ export function createAuthApi(client: RequestClient) {
         body: JSON.stringify(credentials),
       });
 
-      return parseResponseOrThrow<AuthLoginResponse>(response);
+      const payload = await parseResponseOrThrow<AuthLoginResponse>(response);
+      return {
+        ...payload,
+        user: normalizeUsuarioAuth(payload.user),
+      };
+    },
+
+    async register(payload: RegisterDto): Promise<AuthLoginResponse> {
+      const response = await client.request('/auth/register', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+
+      const registerPayload = await parseResponseOrThrow<AuthLoginResponse>(response);
+      return {
+        ...registerPayload,
+        user: normalizeUsuarioAuth(registerPayload.user),
+      };
     },
 
     async refresh(payload: RefreshTokenDto): Promise<AuthRefreshResponse> {
@@ -66,7 +94,18 @@ export function createAuthApi(client: RequestClient) {
 
     async me(): Promise<UsuarioAuth> {
       const response = await client.request('/auth/me', { method: 'GET' });
-      return parseResponseOrThrow<UsuarioAuth>(response);
+      const user = await parseResponseOrThrow<UsuarioAuth & { role?: Rol }>(response);
+      return normalizeUsuarioAuth(user);
+    },
+
+    async loginAndHydrateSession(credentials: LoginDto): Promise<AuthLoginResponse> {
+      const loginPayload = await this.login(credentials);
+      const hydratedUser = await this.me();
+
+      return {
+        ...loginPayload,
+        user: hydratedUser,
+      };
     },
 
     async logout(): Promise<void> {
