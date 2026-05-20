@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/components/ui/card"
 import { Badge } from "@/shared/components/ui/badge"
 import { Button } from "@/shared/components/ui/button"
@@ -38,96 +38,13 @@ import {
   TrendingUp,
   ShoppingCart,
 } from "lucide-react"
+import { apiHttpClient } from "@/lib/api/client-foundation"
+import { createPromocionesApi } from "@/lib/api/promociones-api"
+import { createPromotionsRepository, type PromotionViewModel } from "../promotions.adapters"
 
-interface Promotion {
-  id: string
-  name: string
-  type: "2x1" | "percentage" | "fixed" | "combo"
-  value: number
-  category: string
-  startDate: string
-  endDate: string
-  active: boolean
-  usageCount: number
-  description: string
-}
+const promotionsRepository = createPromotionsRepository(createPromocionesApi(apiHttpClient))
 
-const initialPromotions: Promotion[] = [
-  {
-    id: "1",
-    name: "2x1 en Panificados",
-    type: "2x1",
-    value: 0,
-    category: "Panificados",
-    startDate: "2026-02-01",
-    endDate: "2026-02-28",
-    active: true,
-    usageCount: 342,
-    description: "Lleva 2 y paga 1 en toda la linea de panificados",
-  },
-  {
-    id: "2",
-    name: "10% Desc. Jubilados (Dom)",
-    type: "percentage",
-    value: 10,
-    category: "General",
-    startDate: "2026-01-01",
-    endDate: "2026-12-31",
-    active: true,
-    usageCount: 1205,
-    description: "10% de descuento los dias domingo para jubilados",
-  },
-  {
-    id: "3",
-    name: "15% en Lacteos",
-    type: "percentage",
-    value: 15,
-    category: "Lacteos",
-    startDate: "2026-02-15",
-    endDate: "2026-03-15",
-    active: true,
-    usageCount: 89,
-    description: "15% de descuento en todos los productos lacteos",
-  },
-  {
-    id: "4",
-    name: "$500 Off Compras +$10.000",
-    type: "fixed",
-    value: 500,
-    category: "General",
-    startDate: "2026-02-01",
-    endDate: "2026-02-28",
-    active: true,
-    usageCount: 67,
-    description: "$500 de descuento en compras superiores a $10.000",
-  },
-  {
-    id: "5",
-    name: "Combo Desayuno",
-    type: "combo",
-    value: 20,
-    category: "Combos",
-    startDate: "2026-02-10",
-    endDate: "2026-03-10",
-    active: false,
-    usageCount: 28,
-    description: "Cafe + Medialunas + Mermelada con 20% de descuento",
-  },
-  {
-    id: "6",
-    name: "3x2 en Bebidas",
-    type: "2x1",
-    value: 0,
-    category: "Bebidas",
-    startDate: "2026-03-01",
-    endDate: "2026-03-31",
-    active: false,
-    usageCount: 0,
-    description: "Lleva 3 y paga 2 en bebidas seleccionadas",
-  },
-]
-
-function getTypeLabel(type: Promotion["type"]): string {
+function getTypeLabel(type: PromotionViewModel["type"]): string {
   switch (type) {
     case "2x1": return "2x1"
     case "percentage": return "% Descuento"
@@ -136,7 +53,7 @@ function getTypeLabel(type: Promotion["type"]): string {
   }
 }
 
-function getTypeIcon(type: Promotion["type"]) {
+function getTypeIcon(type: PromotionViewModel["type"]) {
   switch (type) {
     case "2x1": return Gift
     case "percentage": return Percent
@@ -160,17 +77,47 @@ function getDaysRemaining(endDate: string): number {
 }
 
 export function PromocionesView() {
-  const [promotions, setPromotions] = useState<Promotion[]>(initialPromotions)
+  const [promotions, setPromotions] = useState<PromotionViewModel[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const [isSaving, setIsSaving] = useState(false)
   const [showNewDialog, setShowNewDialog] = useState(false)
   const [newPromo, setNewPromo] = useState({
     name: "",
-    type: "percentage" as Promotion["type"],
+    type: "percentage" as PromotionViewModel["type"],
     value: 0,
     category: "",
     startDate: "",
     endDate: "",
     description: "",
+    productosIds: "",
   })
+
+  const repository = useMemo(() => promotionsRepository, [])
+
+  useEffect(() => {
+    let mounted = true
+
+    async function loadPromotions() {
+      setIsLoading(true)
+      setErrorMessage(null)
+      try {
+        const items = await repository.listPromotions()
+        if (!mounted) return
+        setPromotions(items)
+      } catch (error) {
+        if (!mounted) return
+        setErrorMessage(error instanceof Error ? error.message : "No se pudieron cargar las promociones")
+      } finally {
+        if (mounted) setIsLoading(false)
+      }
+    }
+
+    void loadPromotions()
+    return () => {
+      mounted = false
+    }
+  }, [repository])
 
   const activeCount = promotions.filter((p) => p.active).length
   const totalUsage = promotions.reduce((acc, p) => acc + p.usageCount, 0)
@@ -181,34 +128,52 @@ export function PromocionesView() {
     )
   }
 
-  function createPromotion() {
-    const promo: Promotion = {
-      id: Date.now().toString(),
-      name: newPromo.name,
-      type: newPromo.type,
-      value: newPromo.value,
-      category: newPromo.category,
-      startDate: newPromo.startDate,
-      endDate: newPromo.endDate,
-      active: true,
-      usageCount: 0,
-      description: newPromo.description,
+  async function createPromotion() {
+    setIsSaving(true)
+    setErrorMessage(null)
+
+    try {
+      const productosIds = newPromo.productosIds
+        .split(",")
+        .map((id) => id.trim())
+        .filter(Boolean)
+
+      await repository.createPromotion({
+        name: newPromo.name,
+        type: newPromo.type,
+        value: newPromo.value,
+        category: newPromo.category,
+        startDate: newPromo.startDate,
+        endDate: newPromo.endDate,
+        description: newPromo.description,
+        productosIds,
+      })
+
+      const items = await repository.listPromotions()
+      setPromotions(items)
+      setShowNewDialog(false)
+      setNewPromo({
+        name: "",
+        type: "percentage",
+        value: 0,
+        category: "",
+        startDate: "",
+        endDate: "",
+        description: "",
+        productosIds: "",
+      })
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : "No se pudo crear la promoción")
+    } finally {
+      setIsSaving(false)
     }
-    setPromotions((prev) => [promo, ...prev])
-    setShowNewDialog(false)
-    setNewPromo({
-      name: "",
-      type: "percentage",
-      value: 0,
-      category: "",
-      startDate: "",
-      endDate: "",
-      description: "",
-    })
   }
 
   return (
-    <div className="flex h-full flex-col gap-6">
+      <div className="flex h-full flex-col gap-6">
+      {errorMessage && (
+        <Badge variant="destructive" className="w-fit">{errorMessage}</Badge>
+      )}
       {/* Stats */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Card className="border-border bg-card shadow-sm">
@@ -298,7 +263,7 @@ export function PromocionesView() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {promotions.map((promo) => {
+              {!isLoading && promotions.map((promo) => {
                 const Icon = getTypeIcon(promo.type)
                 const daysLeft = getDaysRemaining(promo.endDate)
                 return (
@@ -369,6 +334,13 @@ export function PromocionesView() {
                   </TableRow>
                 )
               })}
+              {!isLoading && promotions.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={7} className="py-8 text-center text-sm text-muted-foreground">
+                    No hay promociones disponibles.
+                  </TableCell>
+                </TableRow>
+              )}
             </TableBody>
           </Table>
         </CardContent>
@@ -403,7 +375,7 @@ export function PromocionesView() {
                 <label className="text-sm font-medium text-card-foreground">Tipo</label>
                 <Select
                   value={newPromo.type}
-                  onValueChange={(v) => setNewPromo((p) => ({ ...p, type: v as Promotion["type"] }))}
+                  onValueChange={(v) => setNewPromo((p) => ({ ...p, type: v as PromotionViewModel["type"] }))}
                 >
                   <SelectTrigger className="bg-background border-input">
                     <SelectValue />
@@ -477,14 +449,24 @@ export function PromocionesView() {
 
             <div className="flex flex-col gap-1.5">
               <label className="text-sm font-medium text-card-foreground">Descripcion</label>
-              <Input
-                placeholder="Descripcion de la promocion"
-                value={newPromo.description}
-                onChange={(e) => setNewPromo((p) => ({ ...p, description: e.target.value }))}
-                className="bg-background border-input"
-              />
+                <Input
+                  placeholder="Descripcion de la promocion"
+                  value={newPromo.description}
+                  onChange={(e) => setNewPromo((p) => ({ ...p, description: e.target.value }))}
+                  className="bg-background border-input"
+                />
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label className="text-sm font-medium text-card-foreground">Productos (IDs separados por coma)</label>
+                <Input
+                  placeholder="Ej: prod-1,prod-2"
+                  value={newPromo.productosIds}
+                  onChange={(e) => setNewPromo((p) => ({ ...p, productosIds: e.target.value }))}
+                  className="bg-background border-input"
+                />
+              </div>
             </div>
-          </div>
 
           <DialogFooter>
             <Button
@@ -495,12 +477,12 @@ export function PromocionesView() {
               Cancelar
             </Button>
             <Button
-              onClick={createPromotion}
-              disabled={!newPromo.name || !newPromo.category || !newPromo.startDate || !newPromo.endDate}
+              onClick={() => void createPromotion()}
+              disabled={isSaving || !newPromo.name || !newPromo.category || !newPromo.startDate || !newPromo.endDate}
               className="gap-2 bg-primary text-primary-foreground"
             >
               <Plus className="h-3.5 w-3.5" />
-              Crear Promocion
+              {isSaving ? "Creando..." : "Crear Promocion"}
             </Button>
           </DialogFooter>
         </DialogContent>
