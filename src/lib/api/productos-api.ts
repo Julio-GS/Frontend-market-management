@@ -24,6 +24,17 @@ export interface FindAllProductosResponse {
   items: Producto[];
 }
 
+export interface UpsertProductoDto {
+  codigo?: string | null;
+  codigo_barras?: string | null;
+  detalle: string;
+  categoria_id?: string | null;
+  precio_venta: number;
+  stock?: number;
+  stock_minimo?: number;
+  activo?: boolean;
+}
+
 function toQueryString(params: Record<string, string | undefined>): string {
   const search = new URLSearchParams();
   Object.entries(params).forEach(([key, value]) => {
@@ -104,6 +115,62 @@ export function createProductosApi(client: RequestClient) {
 
       const payload = await parseResponseOrThrow<unknown>(response, 'Error al buscar producto por código de barras');
       return isProducto(payload) ? payload : null;
+    },
+
+    async create(payload: UpsertProductoDto): Promise<Producto> {
+      const response = await client.request('/products', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+
+      const data = await parseResponseOrThrow<unknown>(response, 'Error al crear producto');
+      if (!isProducto(data)) {
+        throw new Error('Respuesta inválida de producto');
+      }
+      return data;
+    },
+
+    async findById(id: string): Promise<Producto | null> {
+      const response = await client.request(`/products/${encodeURIComponent(id)}`, { method: 'GET' });
+      if (response.status === 404) {
+        return null;
+      }
+
+      const data = await parseResponseOrThrow<unknown>(response, 'Error al obtener producto');
+      return isProducto(data) ? data : null;
+    },
+
+    async update(id: string, payload: Partial<UpsertProductoDto>): Promise<Producto> {
+      const response = await client.request(`/products/${encodeURIComponent(id)}`, {
+        method: 'PATCH',
+        body: JSON.stringify(payload),
+      });
+
+      const data = await parseResponseOrThrow<unknown>(response, 'Error al actualizar producto');
+      if (!isProducto(data)) {
+        throw new Error('Respuesta inválida de producto');
+      }
+      return data;
+    },
+
+    async updateStock(id: string, stock: number): Promise<Producto> {
+      const response = await client.request(`/products/${encodeURIComponent(id)}/stock`, {
+        method: 'PATCH',
+        body: JSON.stringify({ stock }),
+      });
+
+      const data = await parseResponseOrThrow<unknown>(response, 'Error al actualizar stock del producto');
+      if (!isProducto(data)) {
+        throw new Error('Respuesta inválida de producto');
+      }
+      return data;
+    },
+
+    async remove(id: string): Promise<void> {
+      const response = await client.request(`/products/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+      });
+      await parseResponseOrThrow(response, 'Error al eliminar producto');
     },
   };
 }
