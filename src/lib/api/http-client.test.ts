@@ -92,6 +92,27 @@ describe('createApiHttpClient', () => {
     expect(fetcher).toHaveBeenCalledTimes(2);
   });
 
+  it('limpia tokens cuando no hay refresh token disponible tras 401', async () => {
+    const clearTokens = vi.fn();
+    const fetcher = vi.fn().mockResolvedValueOnce({ ok: false, status: 401, json: async () => ({}) });
+
+    const client = createApiHttpClient({
+      baseUrl: 'http://localhost:3001/api/v1',
+      getAccessToken: async () => 'access-viejo',
+      getRefreshToken: async () => null,
+      setTokens: vi.fn(),
+      clearTokens,
+      refreshPath: '/auth/refresh',
+      fetcher,
+    });
+
+    const response = await client.request('/products', { method: 'GET' });
+
+    expect(response.status).toBe(401);
+    expect(clearTokens).toHaveBeenCalledTimes(1);
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  });
+
   it('usa single-flight: dos 401 paralelos disparan un solo refresh', async () => {
     const setTokens = vi.fn();
     const fetcher = vi.fn(async (url: string) => {

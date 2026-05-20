@@ -100,7 +100,12 @@ export function createAuthApi(client: RequestClient) {
 
     async loginAndHydrateSession(credentials: LoginDto): Promise<AuthLoginResponse> {
       const loginPayload = await this.login(credentials);
-      const hydratedUser = await this.me();
+      let hydratedUser: UsuarioAuth;
+      try {
+        hydratedUser = await this.me();
+      } catch {
+        hydratedUser = loginPayload.user;
+      }
 
       return {
         ...loginPayload,

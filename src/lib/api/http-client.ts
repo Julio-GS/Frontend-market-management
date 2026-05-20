@@ -38,6 +38,7 @@ export function createApiHttpClient(options: ApiHttpClientOptions) {
 
     const refreshToken = await options.getRefreshToken();
     if (!refreshToken) {
+      await options.clearTokens?.();
       return false;
     }
 

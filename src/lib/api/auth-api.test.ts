@@ -148,4 +148,37 @@ describe('createAuthApi', () => {
     expect(payload.access_token).toBe('access-token');
     expect(payload.refresh_token).toBe('refresh-token');
   });
+
+  it('mantiene usuario de login si /auth/me falla durante la hidratación', async () => {
+    const request = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          access_token: 'access-token',
+          refresh_token: 'refresh-token',
+          user: {
+            id: 'login-user',
+            username: 'admin',
+            nombre_completo: 'Login Admin',
+            rol: 'admin',
+            activo: true,
+            created_at: '2026-01-01T00:00:00.000Z',
+            updated_at: '2026-01-01T00:00:00.000Z',
+          },
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: false,
+        json: async () => ({ message: 'Hydration unavailable' }),
+      });
+
+    const api = createAuthApi({ request });
+    const payload = await api.loginAndHydrateSession({ username: 'admin', password: 'Admin123!' });
+
+    expect(request).toHaveBeenNthCalledWith(2, '/auth/me', { method: 'GET' });
+    expect(payload.user.id).toBe('login-user');
+    expect(payload.user.nombre_completo).toBe('Login Admin');
+    expect(payload.access_token).toBe('access-token');
+  });
 });
