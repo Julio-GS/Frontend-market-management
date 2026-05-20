@@ -128,8 +128,14 @@ export function createInventarioApi(client: RequestClient) {
       const query = toQueryString({ threshold: threshold !== undefined ? String(threshold) : undefined });
       const response = await client.request(`/inventory/low-stock${query}`, { method: 'GET' });
       const payload = await parseResponseOrThrow<unknown>(response, 'Error al obtener productos con stock bajo');
-      if (!Array.isArray(payload)) return [];
-      return payload as Producto[];
+      if (Array.isArray(payload)) return payload as Producto[];
+
+      if (payload && typeof payload === 'object' && 'items' in payload) {
+        const items = (payload as { items?: unknown }).items;
+        return Array.isArray(items) ? (items as Producto[]) : [];
+      }
+
+      return [];
     },
 
     async bulkMovement(payload: BulkMovementDto): Promise<BulkMovementResult> {

@@ -107,4 +107,32 @@ describe('createInventarioApi', () => {
       errors: [{ error: 'Producto no encontrado', productId: 'p-2' }],
     });
   });
+
+  it('consulta low-stock con threshold y soporta respuesta envuelta en items', async () => {
+    const request = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        items: [
+          {
+            id: 'p-low-1',
+            codigo: 'SKU-LOW-1',
+            codigo_barras: '779000001',
+            detalle: 'Cafe',
+            precio_venta: 2200,
+            stock: 1,
+            stock_minimo: 5,
+            activo: true,
+          },
+        ],
+      }),
+    });
+
+    const api = createInventarioApi({ request });
+    const result = await api.getLowStock(5);
+
+    expect(request).toHaveBeenCalledWith('/inventory/low-stock?threshold=5', { method: 'GET' });
+    expect(result).toHaveLength(1);
+    expect(result[0]).toMatchObject({ id: 'p-low-1', stock: 1, stock_minimo: 5 });
+  });
 });
