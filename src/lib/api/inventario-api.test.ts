@@ -50,6 +50,61 @@ describe('createInventarioApi', () => {
       processedCount: 2,
       failedCount: 1,
       errors: [{ error: 'Stock insuficiente' }],
+      results: [],
+      movements: [],
+    });
+  });
+
+  it('envia ajustes de stock a /inventory/adjust', async () => {
+    const request = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 201,
+      json: async () => ({}),
+    });
+
+    const api = createInventarioApi({ request });
+    await api.adjustStock({
+      productId: 'p-1',
+      newStock: 25,
+      reason: 'Physical inventory count',
+    });
+
+    expect(request).toHaveBeenCalledWith('/inventory/adjust', {
+      method: 'POST',
+      body: JSON.stringify({
+        productId: 'p-1',
+        newStock: 25,
+        reason: 'Physical inventory count',
+      }),
+    });
+  });
+
+  it('preserva detalles de respuesta 207 en bulk movement', async () => {
+    const request = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 207,
+      json: async () => ({
+        processedCount: 1,
+        failedCount: 1,
+        results: [{ productId: 'p-1', success: true }],
+        movements: [{ id: 'm-1' }],
+        errors: [{ error: 'Producto no encontrado', productId: 'p-2' }],
+      }),
+    });
+
+    const api = createInventarioApi({ request });
+    const result = await api.bulkMovement({
+      items: [{ productId: 'p-1', stockQuantity: 1, enabled: true }],
+      continueOnError: true,
+    });
+
+    expect(result).toEqual({
+      success: false,
+      processedCount: 1,
+      failedCount: 1,
+      results: [{ productId: 'p-1', success: true }],
+      movements: [{ id: 'm-1' }],
+      errors: [{ error: 'Producto no encontrado', productId: 'p-2' }],
     });
   });
 });

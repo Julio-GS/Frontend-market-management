@@ -6,6 +6,7 @@ type RequestClient = {
 };
 
 export type CreateMovementDto = components['schemas']['CreateMovementDto'];
+export type StockAdjustmentDto = components['schemas']['StockAdjustmentDto'];
 export type BulkMovementDto = components['schemas']['BulkMovementDto'];
 
 export interface InventoryMovement {
@@ -23,7 +24,9 @@ export interface BulkMovementResult {
   success: boolean;
   processedCount: number;
   failedCount: number;
-  errors: Array<{ error: string }>;
+  results: unknown[];
+  movements: unknown[];
+  errors: Array<{ error: string; productId?: string }>;
 }
 
 async function parseResponse(response: Response): Promise<unknown> {
@@ -99,6 +102,14 @@ export function createInventarioApi(client: RequestClient) {
       await parseResponseOrThrow(response, 'Error al crear movimiento de inventario');
     },
 
+    async adjustStock(payload: StockAdjustmentDto): Promise<void> {
+      const response = await client.request('/inventory/adjust', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+      await parseResponseOrThrow(response, 'Error al ajustar stock');
+    },
+
     async getMovements(
       productId: string,
       type?: 'ENTRY' | 'EXIT' | 'ADJUSTMENT',
@@ -132,12 +143,21 @@ export function createInventarioApi(client: RequestClient) {
       const processedCount = typeof parsed.processedCount === 'number' ? parsed.processedCount : 0;
       const failedCount = typeof parsed.failedCount === 'number' ? parsed.failedCount : 0;
       const errors = Array.isArray(parsed.errors) ? parsed.errors : [];
+      const results = Array.isArray(parsed.results) ? parsed.results : [];
+      const movements = Array.isArray(parsed.movements) ? parsed.movements : [];
       const success =
         typeof parsed.success === 'boolean'
           ? parsed.success
           : failedCount === 0 && response.status !== 207;
 
-      return { success, processedCount, failedCount, errors: errors as Array<{ error: string }> };
+      return {
+        success,
+        processedCount,
+        failedCount,
+        results,
+        movements,
+        errors: errors as Array<{ error: string; productId?: string }>,
+      };
     },
   };
 }
