@@ -6,6 +6,9 @@ const sourceRoots = ['app', 'src'];
 const allowedLegacyRoot = resolve(projectRoot, 'src/features/pos');
 const allowedLegacyEntry = resolve(projectRoot, 'src/features/pos/index.ts');
 const targetImport = "@/features/pos";
+const posFeatureRoot = resolve(projectRoot, 'src/features/pos');
+const ventasEndpointPattern = /['"`]\/ventas(?:\/[\w-]+)?['"`]/;
+const ventasApiUsagePattern = /\bventasApi\b/;
 
 function walk(directory) {
   const entries = readdirSync(directory, { withFileTypes: true });
@@ -32,6 +35,10 @@ function shouldSkip(filePath) {
   return normalized.startsWith(allowedLegacyRoot + '\\');
 }
 
+function isPosFeatureFile(filePath) {
+  return resolve(filePath).startsWith(posFeatureRoot + '\\');
+}
+
 const violations = [];
 
 for (const root of sourceRoots) {
@@ -44,6 +51,14 @@ for (const root of sourceRoots) {
     const content = readFileSync(filePath, 'utf-8');
     if (content.includes(targetImport)) {
       violations.push(filePath.replace(projectRoot + '\\', ''));
+    }
+
+    if (isPosFeatureFile(filePath) && ventasApiUsagePattern.test(content)) {
+      violations.push(`${filePath.replace(projectRoot + '\\', '')} uses ventasApi directly`);
+    }
+
+    if (isPosFeatureFile(filePath) && ventasEndpointPattern.test(content)) {
+      violations.push(`${filePath.replace(projectRoot + '\\', '')} uses /ventas endpoint directly`);
     }
   }
 }

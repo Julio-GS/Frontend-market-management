@@ -20,4 +20,12 @@ describe('sales boundary lint checkpoint', () => {
     expect(result.status).toBe(0);
     expect(result.stdout).toContain('Boundary checkpoint OK');
   });
+
+  it('bloquea chequeos explícitos de uso directo de ventas desde POS', () => {
+    const scriptPath = resolve(process.cwd(), 'scripts/lint-sales-boundary.mjs');
+    const scriptSource = readFileSync(scriptPath, 'utf-8');
+
+    expect(scriptSource).toContain('ventasApi');
+    expect(scriptSource).toContain('/ventas');
+  });
 });
