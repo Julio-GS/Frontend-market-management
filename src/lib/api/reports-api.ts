@@ -1,6 +1,28 @@
+import { normalizeApiError, parseApiResponse } from './api-error';
+
 type RequestClient = {
   request: (path: string, init?: RequestInit) => Promise<Response>;
 };
+
+export interface ReportFilters {
+  fecha_desde?: string;
+  fecha_hasta?: string;
+}
+
+export type ReportType = 'stock_actual' | 'ventas_diarias';
+
+export interface ExportReportPayload {
+  reportType: ReportType;
+  filters: ReportFilters;
+}
+
+export interface ReportExportResult {
+  blob: Blob;
+  fileName: string;
+  extension: 'pdf' | 'xlsx';
+  contentType: string;
+  filters: ReportFilters;
+}
 
 export interface DashboardLowStockItem {
   id: string;
@@ -34,15 +56,43 @@ async function parseResponse(response: Response): Promise<unknown> {
 }
 
 async function parseResponseOrThrow<T>(response: Response, fallback: string): Promise<T> {
-  const payload = await parseResponse(response);
+  return parseApiResponse<T>(response, fallback);
+}
+
+function toQueryString(params: Record<string, string | undefined>): string {
+  const search = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== '') search.set(key, value);
+  });
+  const qs = search.toString();
+  return qs ? `?${qs}` : '';
+}
+
+function extractFileName(contentDisposition: string | null, fallback: string): string {
+  if (!contentDisposition) return fallback;
+
+  const match = contentDisposition.match(/filename="?([^";]+)"?/i);
+  if (!match?.[1]) return fallback;
+
+  return match[1].trim();
+}
+
+async function parseBinaryResponseOrThrow(
+  response: Response,
+  fallback: string,
+  fallbackFileName: string,
+  extension: 'pdf' | 'xlsx'
+): Promise<{ blob: Blob; fileName: string; contentType: string; extension: 'pdf' | 'xlsx' }> {
   if (!response.ok) {
-    const message =
-      payload && typeof payload === 'object' && 'message' in payload
-        ? (payload as { message?: string }).message
-        : undefined;
-    throw new Error(message ?? fallback);
+    const payload = await parseResponse(response);
+    throw normalizeApiError(response.status, payload, fallback);
   }
-  return payload as T;
+
+  const contentType = response.headers.get('content-type') ?? 'application/octet-stream';
+  const fileName = extractFileName(response.headers.get('content-disposition'), fallbackFileName);
+  const blob = await response.blob();
+
+  return { blob, fileName, contentType, extension };
 }
 
 function getNumber(source: Record<string, unknown>, ...keys: string[]): number {
@@ -144,10 +194,53 @@ function toDashboardMetrics(salesPayload: unknown, lowStockPayload: unknown, tot
 
 export function createReportsApi(client: RequestClient) {
   return {
-    async getVentasDiarias(): Promise<VentasDiariasReporte[]> {
-      const response = await client.request('/reports/ventas-diarias', { method: 'GET' });
+    async getVentasDiarias(filters: ReportFilters = {}): Promise<VentasDiariasReporte[]> {
+      const query = toQueryString({
+        fecha_desde: filters.fecha_desde,
+        fecha_hasta: filters.fecha_hasta,
+      });
+
+      const response = await client.request(`/reports/ventas-diarias${query}`, { method: 'GET' });
       const payload = await parseResponseOrThrow<unknown>(response, 'Error al obtener ventas diarias');
       return toVentasDiarias(payload);
+    },
+
+    async getStockActual(): Promise<DashboardLowStockItem[]> {
+      const response = await client.request('/reports/stock-actual', { method: 'GET' });
+      const payload = await parseResponseOrThrow<unknown>(response, 'Error al obtener stock actual');
+      return toLowStockItems(payload);
+    },
+
+    async exportPdf(payload: ExportReportPayload): Promise<ReportExportResult> {
+      const response = await client.request('/reports/export-pdf', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+
+      const result = await parseBinaryResponseOrThrow(
+        response,
+        'Error al exportar reporte PDF',
+        `${payload.reportType}.pdf`,
+        'pdf'
+      );
+
+      return { ...result, filters: payload.filters };
+    },
+
+    async exportExcel(payload: ExportReportPayload): Promise<ReportExportResult> {
+      const response = await client.request('/reports/export-excel', {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      });
+
+      const result = await parseBinaryResponseOrThrow(
+        response,
+        'Error al exportar reporte Excel',
+        `${payload.reportType}.xlsx`,
+        'xlsx'
+      );
+
+      return { ...result, filters: payload.filters };
     },
 
     async getDashboardMetrics(): Promise<DashboardMetrics> {

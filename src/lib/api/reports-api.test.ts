@@ -3,6 +3,21 @@ import { describe, expect, it, vi } from 'vitest';
 import { createReportsApi } from './reports-api';
 
 describe('createReportsApi', () => {
+  it('envia filtros de fecha en ventas diarias', async () => {
+    const request = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => [],
+    });
+
+    const api = createReportsApi({ request });
+    await api.getVentasDiarias({ fecha_desde: '2026-01-01', fecha_hasta: '2026-01-31' });
+
+    expect(request).toHaveBeenCalledWith(
+      '/reports/ventas-diarias?fecha_desde=2026-01-01&fecha_hasta=2026-01-31',
+      { method: 'GET' }
+    );
+  });
+
   it('normaliza ventas diarias del backend en español', async () => {
     const request = vi.fn().mockResolvedValue({
       ok: true,
@@ -74,5 +89,83 @@ describe('createReportsApi', () => {
     const api = createReportsApi({ request });
 
     await expect(api.getDashboardMetrics()).rejects.toThrow('No autorizado');
+  });
+
+  it('consulta reporte stock actual', async () => {
+    const request = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => [
+        { id: 'p1', nombre: 'Yerba', stock_actual: 2, stock_minimo: 5 },
+      ],
+    });
+
+    const api = createReportsApi({ request });
+    const result = await api.getStockActual();
+
+    expect(request).toHaveBeenCalledWith('/reports/stock-actual', { method: 'GET' });
+    expect(result).toEqual([{ id: 'p1', name: 'Yerba', currentStock: 2, minStock: 5 }]);
+  });
+
+  it('exporta PDF y conserva contexto de filtros', async () => {
+    const blob = new Blob(['pdf'], { type: 'application/pdf' });
+    const request = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      headers: {
+        get: (name: string) => {
+          if (name.toLowerCase() === 'content-type') return 'application/pdf';
+          if (name.toLowerCase() === 'content-disposition') {
+            return 'attachment; filename="stock-actual.pdf"';
+          }
+          return null;
+        },
+      },
+      blob: async () => blob,
+      json: async () => ({})
+    });
+
+    const api = createReportsApi({ request });
+    const filters = { fecha_desde: '2026-01-01', fecha_hasta: '2026-01-31' };
+    const result = await api.exportPdf({ reportType: 'stock_actual', filters });
+
+    expect(request).toHaveBeenCalledWith('/reports/export-pdf', {
+      method: 'POST',
+      body: JSON.stringify({ reportType: 'stock_actual', filters }),
+    });
+    expect(result.fileName).toBe('stock-actual.pdf');
+    expect(result.extension).toBe('pdf');
+    expect(result.filters).toEqual(filters);
+    expect(result.blob).toBe(blob);
+  });
+
+  it('exporta Excel con nombre por defecto si backend no lo envia', async () => {
+    const blob = new Blob(['xlsx'], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    });
+    const request = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      headers: {
+        get: (name: string) => {
+          if (name.toLowerCase() === 'content-type') {
+            return 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+          }
+          return null;
+        },
+      },
+      blob: async () => blob,
+      json: async () => ({})
+    });
+
+    const api = createReportsApi({ request });
+    const result = await api.exportExcel({ reportType: 'ventas_diarias', filters: {} });
+
+    expect(request).toHaveBeenCalledWith('/reports/export-excel', {
+      method: 'POST',
+      body: JSON.stringify({ reportType: 'ventas_diarias', filters: {} }),
+    });
+    expect(result.fileName).toBe('ventas_diarias.xlsx');
+    expect(result.extension).toBe('xlsx');
+    expect(result.blob).toBe(blob);
   });
 });
