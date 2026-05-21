@@ -9,6 +9,7 @@ const targetImport = "@/features/pos";
 const posFeatureRoot = resolve(projectRoot, 'src/features/pos');
 const ventasEndpointPattern = /['"`]\/ventas(?:\/[\w-]+)?['"`]/;
 const ventasApiUsagePattern = /\bventasApi\b/;
+const ventasApiImportPattern = /from\s+['"`][^'"`]*lib\/api\/ventas-api['"`]/;
 
 function walk(directory) {
   const entries = readdirSync(directory, { withFileTypes: true });
@@ -59,6 +60,10 @@ for (const root of sourceRoots) {
 
     if (isPosFeatureFile(filePath) && ventasEndpointPattern.test(content)) {
       violations.push(`${filePath.replace(projectRoot + '\\', '')} uses /ventas endpoint directly`);
+    }
+
+    if (isPosFeatureFile(filePath) && ventasApiImportPattern.test(content)) {
+      violations.push(`${filePath.replace(projectRoot + '\\', '')} imports lib/api/ventas-api directly`);
     }
   }
 }

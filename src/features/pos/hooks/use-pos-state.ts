@@ -11,7 +11,7 @@ import type {
   AnularVentaDto,
   MedioPagoVenta,
   Venta,
-} from '../../../lib/api/ventas-api';
+} from '../../sales/ui/pos/pos-sales-contract';
 import {
   buildAnularVentaRequest,
   canSubmitCheckout,

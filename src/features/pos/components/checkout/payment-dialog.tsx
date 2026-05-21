@@ -6,7 +6,7 @@ import { Check, Loader2 } from "lucide-react"
 import { formatARS } from "@/features/pos/utils/format-currency"
 import type { CheckoutStatus } from "@/features/pos/hooks/use-pos-state"
 import { PaymentMethodSelector } from "./payment-method-selector"
-import type { MedioPagoVenta } from "../../../../lib/api/ventas-api"
+import type { MedioPagoVenta } from "../../../sales/ui/pos/pos-sales-contract"
 import {
   buildPaymentConfirmationCopy,
   buildSettlementStatusCopy,

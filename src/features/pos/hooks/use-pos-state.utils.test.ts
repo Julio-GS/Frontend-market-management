@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MEDIOS_PAGO, type MedioPagoVenta } from '../../../lib/api/ventas-api';
+import { MEDIOS_PAGO, type MedioPagoVenta } from '../../sales/ui/pos/pos-sales-contract';
 import {
   buildAnularVentaRequest,
   buildCreateVentaRequestFromCart,

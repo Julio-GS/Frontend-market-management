@@ -2,7 +2,7 @@ import type {
   AnularVentaDto,
   CreateVentaDto,
   MedioPagoVenta,
-} from '../../../lib/api/ventas-api';
+} from '../../sales/ui/pos/pos-sales-contract';
 import type { Producto } from '../../../lib/api/productos-api';
 import { requiresPrecioManual } from '../components/checkout/precio-manual-input.utils';
 

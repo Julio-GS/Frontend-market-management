@@ -1,4 +1,4 @@
-import { MEDIOS_PAGO, type MedioPago, type MedioPagoVenta } from '../../../../lib/api/ventas-api';
+import { MEDIOS_PAGO, type MedioPago, type MedioPagoVenta } from '../../../sales/ui/pos/pos-sales-contract';
 
 export function buildSinglePaymentSelection(medio_pago: MedioPago, total: number): MedioPagoVenta[] {
   return [{ medio_pago, monto: total }];

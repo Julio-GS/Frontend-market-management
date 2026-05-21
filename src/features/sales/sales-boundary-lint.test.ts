@@ -27,5 +27,6 @@ describe('sales boundary lint checkpoint', () => {
 
     expect(scriptSource).toContain('ventasApi');
     expect(scriptSource).toContain('/ventas');
+    expect(scriptSource).toContain('lib/api/ventas-api');
   });
 });
