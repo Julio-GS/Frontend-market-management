@@ -37,6 +37,12 @@ features/
 
 ## 🚫 Reglas Estrictas
 
+### Boundary POS → Sales (obligatorio)
+
+- POS NO puede llamar `ventasApi` ni `/ventas` directo.
+- POS debe entrar por `@/features/sales/ui/pos` para checkout y operaciones de venta.
+- El checkpoint `scripts/lint-sales-boundary.mjs` se considera contrato de arquitectura activo.
+
 ### ✅ Permitido
 
 ```typescript

@@ -1,3 +1,9 @@
+/**
+ * Canonical backend error contract
+ * 400 validation, 401 auth, 403 forbidden, 404 not found, 409 conflict, 503 service unavailable.
+ *
+ * This mapping is part of the integration boundary and must stay aligned with SDD spec/error scenarios.
+ */
 const STATUS_CODE_MAP = {
   400: 'validation_error',
   401: 'unauthorized',
