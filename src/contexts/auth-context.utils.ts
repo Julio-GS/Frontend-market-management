@@ -1,4 +1,5 @@
 import type { UsuarioAuth } from '@/src/lib/api/auth-api';
+import type { AuthLoginResponse } from '@/src/lib/api/auth-api';
 
 interface LegacyUserLike {
   id?: unknown;
@@ -51,5 +52,34 @@ export function resolveRefreshFailureSessionAction(_error: unknown): RefreshFail
   return {
     shouldInvalidateSession: true,
     redirectTo: '/login',
+  };
+}
+
+export interface LoginSessionSnapshot {
+  accessToken: string;
+  refreshToken: string;
+  persistedUserJson: string;
+  user: UsuarioAuth;
+}
+
+export function createLoginSessionSnapshot(payload: AuthLoginResponse): LoginSessionSnapshot {
+  return {
+    accessToken: payload.access_token,
+    refreshToken: payload.refresh_token,
+    persistedUserJson: JSON.stringify({
+      id: payload.user.id,
+      username: payload.user.username,
+      nombre_completo: payload.user.nombre_completo,
+      rol: payload.user.rol,
+    }),
+    user: {
+      id: payload.user.id,
+      username: payload.user.username,
+      nombre_completo: payload.user.nombre_completo,
+      rol: payload.user.rol,
+      activo: true,
+      created_at: new Date(),
+      updated_at: new Date(),
+    },
   };
 }

@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { hydrateUsuarioFromStorage, resolveRefreshFailureSessionAction } from './auth-context.utils';
+import {
+  createLoginSessionSnapshot,
+  hydrateUsuarioFromStorage,
+  resolveRefreshFailureSessionAction,
+} from './auth-context.utils';
 
 describe('hydrateUsuarioFromStorage', () => {
   it('devuelve null cuando no hay token o usuario serializado', () => {
@@ -66,5 +70,36 @@ describe('resolveRefreshFailureSessionAction', () => {
       shouldInvalidateSession: true,
       redirectTo: '/login',
     });
+  });
+});
+
+describe('createLoginSessionSnapshot', () => {
+  it('prepara snapshot con tokens y usuario serializado para persistencia', () => {
+    const result = createLoginSessionSnapshot({
+      access_token: 'access-123',
+      refresh_token: 'refresh-456',
+      user: {
+        id: 'u-auth',
+        username: 'admin',
+        nombre_completo: 'Admin User',
+        rol: 'admin',
+        activo: true,
+        created_at: '2026-01-01T00:00:00.000Z',
+        updated_at: '2026-01-01T00:00:00.000Z',
+      },
+    });
+
+    expect(result.accessToken).toBe('access-123');
+    expect(result.refreshToken).toBe('refresh-456');
+    expect(result.persistedUserJson).toBe(
+      JSON.stringify({
+        id: 'u-auth',
+        username: 'admin',
+        nombre_completo: 'Admin User',
+        rol: 'admin',
+      })
+    );
+    expect(result.user.id).toBe('u-auth');
+    expect(result.user.rol).toBe('admin');
   });
 });

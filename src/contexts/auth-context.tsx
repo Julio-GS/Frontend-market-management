@@ -4,7 +4,7 @@ import React, { createContext, useContext, useState, useEffect, useCallback } fr
 import { useRouter } from "next/navigation";
 import { authApi, tokenStore } from "@/src/lib/api/client-foundation";
 import type { AuthLoginResponse, LoginDto, UsuarioAuth } from "@/src/lib/api/auth-api";
-import { hydrateUsuarioFromStorage } from "./auth-context.utils";
+import { createLoginSessionSnapshot, hydrateUsuarioFromStorage } from "./auth-context.utils";
 
 interface AuthContextType {
   user: UsuarioAuth | null;
@@ -54,21 +54,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setIsLoading(true);
     try {
       const response: AuthLoginResponse = await authApi.login(credentials);
-      tokenStore.setTokens(response.access_token, response.refresh_token);
+      const snapshot = createLoginSessionSnapshot(response);
+      tokenStore.setTokens(snapshot.accessToken, snapshot.refreshToken);
 
       if (typeof window !== "undefined") {
-        localStorage.setItem("user", JSON.stringify(response.user));
+        localStorage.setItem("user", snapshot.persistedUserJson);
       }
 
-      setUser({
-        id: response.user.id,
-        username: response.user.username,
-        nombre_completo: response.user.nombre_completo,
-        rol: response.user.rol,
-        activo: true,
-        created_at: new Date(),
-        updated_at: new Date(),
-      });
+      setUser(snapshot.user);
     } finally {
       setIsLoading(false);
     }

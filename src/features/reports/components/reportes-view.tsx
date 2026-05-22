@@ -47,6 +47,7 @@ import {
 } from "recharts"
 import { reportsApi } from "@/src/lib/api/client-foundation"
 import type { VentasDiariasReporte } from "@/src/lib/api/reports-api"
+import { buildReportExportPayload, triggerBrowserReportDownload } from "./report-export.utils"
 
 const fallbackWeeklySalesData = [
   { day: "Lun", ventas: 385200, transacciones: 132 },
@@ -141,6 +142,7 @@ function TrendTooltip({ active, payload, label }: ChartTooltipProps) {
 export function ReportesView() {
   const [period, setPeriod] = useState("week")
   const [ventasDiarias, setVentasDiarias] = useState<VentasDiariasReporte[]>([])
+  const [isExporting, setIsExporting] = useState(false)
 
   useEffect(() => {
     let mounted = true
@@ -177,6 +179,19 @@ export function ReportesView() {
   const totalTransactions = weeklySalesData.reduce((acc, d) => acc + d.transacciones, 0)
   const avgTicket = Math.round(totalWeekly / totalTransactions)
 
+  const handleExport = async () => {
+    try {
+      setIsExporting(true)
+      const payload = buildReportExportPayload(period as "today" | "week" | "month" | "quarter")
+      const file = await reportsApi.exportPdf(payload)
+      triggerBrowserReportDownload(file)
+    } catch (error) {
+      console.error('[ReportesView] Error exportando reporte:', error)
+    } finally {
+      setIsExporting(false)
+    }
+  }
+
   return (
     <div className="flex h-full flex-col gap-6">
       {/* Header with period selector */}
@@ -201,9 +216,11 @@ export function ReportesView() {
             variant="outline"
             size="sm"
             className="h-9 gap-2 border-border text-card-foreground"
+            onClick={() => void handleExport()}
+            disabled={isExporting}
           >
             <Download className="h-3.5 w-3.5" />
-            Exportar
+            {isExporting ? "Exportando..." : "Exportar"}
           </Button>
         </div>
       </div>
