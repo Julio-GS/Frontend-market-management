@@ -15,7 +15,17 @@ const pricingApiMock = { getByProductId: vi.fn() };
 const ventasApiMock = { create: vi.fn() };
 const reportsApiMock = { dailySales: vi.fn() };
 
-const createApiHttpClientMock = vi.fn(() => httpClientMock);
+type HttpClientOptions = {
+  getAccessToken: () => Promise<string | null>;
+  getRefreshToken: () => Promise<string | null>;
+  setTokens: (accessToken: string, refreshToken?: string) => Promise<void>;
+  clearTokens: () => Promise<void>;
+};
+
+const createApiHttpClientMock = vi.fn((options: HttpClientOptions) => {
+  void options;
+  return httpClientMock;
+});
 
 vi.mock('./browser-token-driver', () => ({
   browserTokenDriver: {},
@@ -62,14 +72,13 @@ describe('client-foundation', () => {
   it('wires token callbacks into createApiHttpClient', async () => {
     await import('./client-foundation');
 
-    const options = createApiHttpClientMock.mock.calls[0]?.[0] as {
-      getAccessToken: () => Promise<string | null>;
-      getRefreshToken: () => Promise<string | null>;
-      setTokens: (accessToken: string, refreshToken?: string) => Promise<void>;
-      clearTokens: () => Promise<void>;
-    };
+    const firstCall = createApiHttpClientMock.mock.calls[0];
+    expect(firstCall).toBeDefined();
+    if (!firstCall) {
+      throw new Error('Expected createApiHttpClient to be called');
+    }
 
-    expect(options).toBeDefined();
+    const [options] = firstCall;
     await expect(options.getAccessToken()).resolves.toBe('access-token');
     await expect(options.getRefreshToken()).resolves.toBe('refresh-token');
 

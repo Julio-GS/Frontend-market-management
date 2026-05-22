@@ -115,7 +115,8 @@ describe('createApiHttpClient', () => {
 
   it('usa single-flight: dos 401 paralelos disparan un solo refresh', async () => {
     const setTokens = vi.fn();
-    const fetcher = vi.fn(async (url: string) => {
+    const fetcher = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
       if (url.includes('/auth/refresh')) {
         return { ok: true, status: 200, json: async () => ({ access_token: 'nuevo-access' }) };
       }
@@ -137,7 +138,7 @@ describe('createApiHttpClient', () => {
       setTokens,
       clearTokens: vi.fn(),
       refreshPath: '/auth/refresh',
-      fetcher,
+      fetcher: fetcher as unknown as typeof fetch,
     });
 
     const [a, b] = await Promise.all([
