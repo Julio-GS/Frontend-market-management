@@ -19,6 +19,7 @@ type ErrorPayload = {
   statusCode?: number;
   message?: string | string[];
   error?: string;
+  details?: string[];
 };
 
 export class ApiError extends Error {
@@ -38,6 +39,16 @@ export class ApiError extends Error {
 }
 
 function normalizeMessages(payload: unknown, fallback: string): string[] {
+  if (typeof payload === 'object' && payload !== null && 'details' in payload) {
+    const details = (payload as ErrorPayload).details;
+    if (Array.isArray(details)) {
+      const filtered = details.filter((item): item is string => typeof item === 'string' && item.length > 0);
+      if (filtered.length > 0) {
+        return filtered;
+      }
+    }
+  }
+
   if (typeof payload === 'object' && payload !== null && 'message' in payload) {
     const message = (payload as ErrorPayload).message;
     if (Array.isArray(message)) {

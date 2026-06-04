@@ -11,7 +11,7 @@ export interface ProductPickerItem {
   activo: boolean;
 }
 
-const isCanonicalProducto = (product: unknown): product is Producto => {
+const isCanonicalProducto = (product: unknown): product is Producto & { stock: number } => {
   if (!product || typeof product !== 'object') {
     return false;
   }

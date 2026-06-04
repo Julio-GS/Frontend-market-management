@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from 'react';
 import { productosApi, ventasApi } from '../src/lib/api/client-foundation';
+import { ApiError } from '../src/lib/api/api-error';
 import type { Producto } from '../src/lib/api/productos-api';
 import type {
   AnularVentaDto,
@@ -25,6 +26,7 @@ import type {
 export function usePosApi() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [searchErrorDetails, setSearchErrorDetails] = useState<string[]>([]);
 
   /**
    * Search products by query string (name, SKU or barcode).
@@ -33,11 +35,15 @@ export function usePosApi() {
   const searchProducts = useCallback(async (query: string): Promise<Producto[]> => {
     setIsLoading(true);
     setError(null);
+    setSearchErrorDetails([]);
     try {
-      const response = await productosApi.findAll({ search: query, activo: true, limit: 10 });
+      const response = await productosApi.findAll({ search: query, isActive: true, page: 1, limit: 10 });
       return response.items;
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Error al buscar productos';
+      if (err instanceof ApiError) {
+        setSearchErrorDetails(err.messages);
+      }
       setError(msg);
       return [];
     } finally {
@@ -99,6 +105,7 @@ export function usePosApi() {
   return {
     isLoading,
     error,
+    searchErrorDetails,
     searchProducts,
     findByBarcode,
     createVenta,

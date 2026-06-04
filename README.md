@@ -31,6 +31,19 @@ pnpm openapi:snapshot
 pnpm openapi:generate
 ```
 
+## POS desktop: búsqueda por teclado
+
+- `Ctrl + K` / `Cmd + K`: enfoca el input de búsqueda (si no estás escribiendo en otro campo editable).
+- `ArrowDown` / `ArrowUp`: navega los resultados visibles.
+- `Enter`: agrega al ticket el producto resaltado (o el primero si no hay resaltado).
+- `Escape`: cierra sugerencias y limpia el resaltado sin agregar productos.
+
+Comportamiento de búsqueda:
+
+- `search` vacío o sólo espacios se ignora (no dispara filtro inválido).
+- El listado puede matchear por nombre/detalle (`detalle`) o código (`codigo`/`codigo_barras`).
+- Productos sin `codigo_barras` siguen siendo seleccionables.
+
 ## Dependencia de contrato con backend
 
 - Este frontend consume el contrato OpenAPI del backend standalone.

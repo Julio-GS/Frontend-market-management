@@ -14,10 +14,15 @@ import type {
 } from '../../sales/ui/pos/pos-sales-contract';
 import {
   buildAnularVentaRequest,
+  addProductToCartItems,
   canSubmitCheckout,
+  getProductSelectionState,
+  isProductSelectable,
   normalizeProductData,
+  POS_TEMPORARY_DEFAULT_CAJA_ID,
   type PosProductLike,
 } from './use-pos-state.utils';
+import { buildSearchErrorMessages, shouldClearSearch } from './use-pos-state.search';
 
 /* ------------------------------------------------------------------ */
 /*  Types                                                              */
@@ -49,7 +54,6 @@ export type CheckoutStatus = 'idle' | 'payment' | 'confirming' | 'success' | 'er
 /* ------------------------------------------------------------------ */
 
 const INITIAL_TICKET: Ticket = { id: 'ticket-1', label: 'Ticket 1' };
-const DEFAULT_CAJA_ID = '550e8400-e29b-41d4-a716-446655440000';
 
 /* ------------------------------------------------------------------ */
 /*  Hook                                                               */
@@ -57,7 +61,7 @@ const DEFAULT_CAJA_ID = '550e8400-e29b-41d4-a716-446655440000';
 
 export function usePosState() {
   const posApi = usePosApi();
-  const posController = createPosController({ salesRepository, cajaId: DEFAULT_CAJA_ID });
+  const posController = createPosController({ salesRepository, cajaId: POS_TEMPORARY_DEFAULT_CAJA_ID });
   const { toast } = useToast();
 
   /* -------- Cart state -------- */
@@ -69,6 +73,7 @@ export function usePosState() {
   const [searchQuery, setSearchQuery] = useState('');
   const [searchResults, setSearchResults] = useState<PosProductLike[]>([]);
   const [isSearching, setIsSearching] = useState(false);
+  const [searchError, setSearchError] = useState<string[]>([]);
 
   /* -------- Checkout state -------- */
   const [checkoutStatus, setCheckoutStatus] = useState<CheckoutStatus>('idle');
@@ -149,8 +154,9 @@ export function usePosState() {
   /* ---------------------------------------------------------------- */
 
   useEffect(() => {
-    if (!searchQuery.trim()) {
+    if (shouldClearSearch(searchQuery)) {
       setSearchResults([]);
+      setSearchError([]);
       return;
     }
 
@@ -159,8 +165,10 @@ export function usePosState() {
       try {
         const results = await posApi.searchProducts(searchQuery);
         setSearchResults(results);
+        setSearchError(buildSearchErrorMessages(posApi.searchErrorDetails ?? []));
       } catch {
         setSearchResults([]);
+        setSearchError([]);
       } finally {
         setIsSearching(false);
       }
@@ -190,7 +198,7 @@ export function usePosState() {
             return;
           }
 
-          if (normalized.stock === 0) {
+          if (!isProductSelectable(normalized)) {
             toast({
               title: 'Sin stock',
               description: `${normalized.name} no tiene stock disponible.`,
@@ -198,15 +206,7 @@ export function usePosState() {
             return;
           }
 
-          if (normalized.requierePrecioManual) {
-            setCurrentProductForPrecioManual(product);
-            setPrecioManualValue('');
-            setPrecioManualError(null);
-            setPrecioManualDialogOpen(true);
-            return;
-          }
-
-          addToCart(product);
+          selectProductForCart(product);
         } else {
           toast({
             title: 'Producto no encontrado',
@@ -243,38 +243,44 @@ export function usePosState() {
         return;
       }
 
-      setCart((prev) => {
-        const existing = prev.find(
-          (item) => item.id === normalized.id && item.ticketId === activeTicketId
-        );
-
-        if (existing) {
-          return prev.map((item) =>
-            item.id === normalized.id && item.ticketId === activeTicketId
-              ? { ...item, quantity: item.quantity + 1 }
-              : item
-          );
-        }
-
-        return [
-          ...prev,
-          {
-            id: normalized.id,
-            name: normalized.name,
-            barcode: normalized.barcode,
-            unitPrice: precioManual ?? normalized.unitPrice,
-            taxRate: normalized.taxRate,
-            quantity: 1,
-            ticketId: activeTicketId,
-            discount: 0,
-            precioManual,
-            requierePrecioManual: normalized.requierePrecioManual,
-            categoria: normalized.categoria,
-          },
-        ];
-      });
+      setCart((prev) => addProductToCartItems({
+        cart: prev,
+        activeTicketId,
+        product,
+        precioManual,
+      }));
     },
     [activeTicketId]
+  );
+
+  const selectProductForCart = useCallback(
+    (product: PosProductLike) => {
+      const normalized = normalizeProductData(product);
+      const selection = getProductSelectionState(product);
+
+      if (!selection.selectable) {
+        toast({
+          title: normalized.activo ? 'Sin stock' : 'Producto inactivo',
+          description: normalized.activo
+            ? `${normalized.name} no tiene stock disponible.`
+            : `${normalized.name} no está disponible para la venta.`,
+        });
+        return;
+      }
+
+      if (selection.intent === 'request-manual-price') {
+        setCurrentProductForPrecioManual(product);
+        setPrecioManualValue('');
+        setPrecioManualError(null);
+        setPrecioManualDialogOpen(true);
+        return;
+      }
+
+      addToCart(product);
+      setSearchQuery('');
+      setSearchResults([]);
+    },
+    [addToCart, toast]
   );
 
   const updateQuantity = useCallback((cartItemId: string, delta: number) => {
@@ -307,6 +313,8 @@ export function usePosState() {
     setPrecioManualDialogOpen(false);
     setPrecioManualValue('');
     setPrecioManualError(null);
+    setSearchQuery('');
+    setSearchResults([]);
   }, [addToCart, currentProductForPrecioManual, precioManualValue]);
 
   const cancelPrecioManual = useCallback(() => {
@@ -314,6 +322,8 @@ export function usePosState() {
     setPrecioManualDialogOpen(false);
     setPrecioManualValue('');
     setPrecioManualError(null);
+    setSearchQuery('');
+    setSearchResults([]);
   }, []);
 
   /* ---------------------------------------------------------------- */
@@ -448,6 +458,7 @@ export function usePosState() {
     // Search
     searchQuery,
     searchResults,
+    searchError,
     isSearching,
 
     // Checkout
@@ -475,6 +486,7 @@ export function usePosState() {
     // Actions
     setSearchQuery,
     addToCart,
+    selectProductForCart,
     updateQuantity,
     removeItem,
     setActiveTicketId,

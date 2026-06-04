@@ -24,11 +24,116 @@ describe('createProductosApi', () => {
     });
 
     const api = createProductosApi({ request });
-    const result = await api.findAll({ search: 'yerba', activo: true, limit: 10 });
+    const result = await api.findAll({ search: 'yerba', isActive: true, page: 1, limit: 10 });
 
-    expect(request).toHaveBeenCalledWith('/products?search=yerba&isActive=true', { method: 'GET' });
+    expect(request).toHaveBeenCalledWith('/products?search=yerba&isActive=true&page=1&limit=10', { method: 'GET' });
     expect(result.items).toHaveLength(1);
     expect(result.items[0]?.detalle).toBe('Yerba');
+  });
+
+  it('acepta array backend de productos sin stock explícito', async () => {
+    const request = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => [
+        {
+          id: 'p-barcode',
+          codigo: '779123',
+          codigo_barras: '779123',
+          detalle: 'Gaseosa Cola 2L',
+          precio_venta: 2500,
+          stock_minimo: 0,
+          maneja_stock: true,
+          activo: true,
+        },
+      ],
+    });
+
+    const api = createProductosApi({ request });
+    const result = await api.findAll({ search: '779123', isActive: true });
+
+    expect(result.items).toEqual([
+      expect.objectContaining({
+        id: 'p-barcode',
+        codigo: '779123',
+        codigo_barras: '779123',
+        detalle: 'Gaseosa Cola 2L',
+        precio_venta: 2500,
+        stock_minimo: 0,
+        maneja_stock: true,
+        activo: true,
+      }),
+    ]);
+  });
+
+  it('preserva flags backend para producto manual/especial con precio cero', async () => {
+    const request = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        items: [
+          {
+            id: 'prod-fiambreria',
+            codigo: 'F',
+            codigo_barras: 'F',
+            detalle: 'FIAMBRERÍA (precio manual)',
+            categoria_id: null,
+            precio_venta: 0,
+            stock: 1,
+            stock_minimo: 0,
+            activo: true,
+            es_codigo_especial: true,
+            requiere_precio_manual: true,
+          },
+        ],
+      }),
+    });
+
+    const api = createProductosApi({ request });
+    const result = await api.findAll({ search: 'F', isActive: true });
+
+    expect(result.items[0]).toMatchObject({
+      codigo: 'F',
+      codigo_barras: 'F',
+      precio_venta: 0,
+      es_codigo_especial: true,
+      requiere_precio_manual: true,
+    });
+  });
+
+  it('omite search vacío y conserva meta en la respuesta', async () => {
+    const request = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({
+        items: [],
+        meta: { page: 1, limit: 10, total: 0, totalPages: 0 },
+      }),
+    });
+
+    const api = createProductosApi({ request });
+    const result = await api.findAll({ search: '   ', isActive: true, page: 1, limit: 10 });
+
+    expect(request).toHaveBeenCalledWith('/products?isActive=true&page=1&limit=10', { method: 'GET' });
+    expect(result.meta).toEqual({ page: 1, limit: 10, total: 0, totalPages: 0 });
+  });
+
+  it('normaliza errores 400 con details[] en el mensaje', async () => {
+    const request = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 400,
+      json: async () => ({
+        message: 'Validation failed',
+        details: ['search must be at least 2 chars', 'limit must be <= 50'],
+      }),
+    });
+
+    const api = createProductosApi({ request });
+
+    await expect(api.findAll({ search: 'a', isActive: true, page: 1, limit: 10 })).rejects.toMatchObject({
+      status: 400,
+      messages: ['search must be at least 2 chars', 'limit must be <= 50'],
+    });
   });
 
   it('devuelve null en findByBarcode cuando backend responde 404', async () => {

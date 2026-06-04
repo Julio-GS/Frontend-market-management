@@ -26,23 +26,27 @@ export function getInventoryStatus(stock: number, minStock: number): 'ok' | 'low
 }
 
 export function mapProductToInventoryItem(product: Producto): InventoryItemViewModel {
+  const stock = product.stock ?? 0;
+
   return {
     id: product.id,
     name: product.detalle,
     sku: product.codigo || 'N/A',
     category: product.categoria_id || 'Sin Categoría',
-    stock: product.stock,
+    stock,
     minStock: product.stock_minimo,
     price: product.precio_venta,
-    status: getInventoryStatus(product.stock, product.stock_minimo),
+    status: getInventoryStatus(stock, product.stock_minimo),
   };
 }
 
 export function mapLowStockProduct(product: Producto, unit = 'unidades'): LowStockProductViewModel {
+  const stock = product.stock ?? 0;
+
   return {
     id: product.id,
     name: product.detalle,
-    currentStock: product.stock,
+    currentStock: stock,
     minStock: product.stock_minimo,
     unit,
   };

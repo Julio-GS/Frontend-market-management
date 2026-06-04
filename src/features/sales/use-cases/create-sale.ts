@@ -69,7 +69,6 @@ export function createSale({ cajaId, saleDraft, checkoutDraft }: CreateSaleInput
     items: saleDraft.lines.map((line) => ({
       producto_id: line.productId,
       cantidad: line.quantity,
-      precio_unitario: line.manualPrice ?? line.unitPrice,
       precio_manual: line.manualPrice,
     })),
     medios_pago: checkoutDraft.paymentAllocations.map((payment) => ({

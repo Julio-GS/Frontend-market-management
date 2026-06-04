@@ -21,7 +21,12 @@ describe('createProductCatalogRepository', () => {
     const repository = createProductCatalogRepository({ productosApi: { findAll, findByBarcode } });
 
     await expect(repository.searchProducts('mate')).resolves.toEqual(items);
-    expect(findAll).toHaveBeenCalledWith({ search: 'mate', activo: true, limit: 10 });
+    expect(findAll).toHaveBeenCalledWith({
+      search: 'mate',
+      isActive: true,
+      page: 1,
+      limit: 10,
+    });
   });
 
   it('delegates barcode lookup to productosApi.findByBarcode', async () => {

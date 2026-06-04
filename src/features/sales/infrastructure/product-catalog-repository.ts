@@ -4,7 +4,8 @@ import type { FindAllProductosResponse, Producto } from '../../../lib/api/produc
 interface ProductosApiContract {
   findAll(params: {
     search?: string;
-    activo?: boolean;
+    isActive?: boolean;
+    page?: number;
     limit?: number;
   }): Promise<FindAllProductosResponse>;
   findByBarcode(barcode: string): Promise<Producto | null>;
@@ -22,9 +23,11 @@ export function createProductCatalogRepository({
 }): ProductCatalogRepository {
   return {
     async searchProducts(query) {
+      const trimmedQuery = query.trim();
       const result = await sourceProductosApi.findAll({
-        search: query,
-        activo: true,
+        search: trimmedQuery,
+        isActive: true,
+        page: 1,
         limit: 10,
       });
       return result.items;

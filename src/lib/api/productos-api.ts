@@ -2,26 +2,36 @@ type RequestClient = {
   request: (path: string, init?: RequestInit) => Promise<Response>;
 };
 
+import { parseApiResponse } from './api-error';
+
 export interface Producto {
   id: string;
   codigo: string | null;
   codigo_barras: string | null;
   detalle: string;
   categoria_id?: string | null;
+  categoria?: string | { codigo?: string | null; nombre?: string | null } | null;
   precio_venta: number;
-  stock: number;
+  stock?: number;
   stock_minimo: number;
+  maneja_stock?: boolean;
   activo: boolean;
+  es_codigo_especial?: boolean;
+  requiere_precio_manual?: boolean;
 }
 
 export interface FindAllProductosParams {
   search?: string;
+  categoryId?: string;
+  isActive?: boolean;
+  page?: number;
   activo?: boolean;
   limit?: number;
 }
 
 export interface FindAllProductosResponse {
   items: Producto[];
+  meta?: unknown;
 }
 
 export interface UpsertProductoDto {
@@ -33,6 +43,8 @@ export interface UpsertProductoDto {
   stock?: number;
   stock_minimo?: number;
   activo?: boolean;
+  es_codigo_especial?: boolean;
+  requiere_precio_manual?: boolean;
 }
 
 function toQueryString(params: Record<string, string | undefined>): string {
@@ -42,6 +54,11 @@ function toQueryString(params: Record<string, string | undefined>): string {
   });
   const qs = search.toString();
   return qs ? `?${qs}` : '';
+}
+
+function normalizeSearch(search?: string): string | undefined {
+  const trimmed = search?.trim();
+  return trimmed ? trimmed : undefined;
 }
 
 async function parseResponse(response: Response): Promise<unknown> {
@@ -59,8 +76,9 @@ function isProducto(value: unknown): value is Producto {
     typeof candidate.id === 'string' &&
     typeof candidate.detalle === 'string' &&
     typeof candidate.precio_venta === 'number' &&
-    typeof candidate.stock === 'number' &&
+    (candidate.stock === undefined || typeof candidate.stock === 'number') &&
     typeof candidate.stock_minimo === 'number' &&
+    (candidate.maneja_stock === undefined || typeof candidate.maneja_stock === 'boolean') &&
     typeof candidate.activo === 'boolean'
   );
 }
@@ -76,6 +94,14 @@ function normalizeProductos(payload: unknown): Producto[] {
   }
 
   return [];
+}
+
+function normalizeMeta(payload: unknown): unknown {
+  if (payload && typeof payload === 'object' && 'meta' in payload) {
+    return (payload as { meta?: unknown }).meta;
+  }
+
+  return undefined;
 }
 
 async function parseResponseOrThrow<T>(response: Response, fallback: string): Promise<T> {
@@ -94,14 +120,18 @@ async function parseResponseOrThrow<T>(response: Response, fallback: string): Pr
 export function createProductosApi(client: RequestClient) {
   return {
     async findAll(params: FindAllProductosParams = {}): Promise<FindAllProductosResponse> {
+      const isActive = params.isActive ?? params.activo;
       const query = toQueryString({
-        search: params.search,
-        isActive: params.activo !== undefined ? String(params.activo) : undefined,
+        search: normalizeSearch(params.search),
+        categoryId: params.categoryId,
+        isActive: isActive !== undefined ? String(isActive) : undefined,
+        page: params.page !== undefined ? String(params.page) : undefined,
+        limit: params.limit !== undefined ? String(params.limit) : undefined,
       });
 
       const response = await client.request(`/products${query}`, { method: 'GET' });
-      const payload = await parseResponseOrThrow<unknown>(response, 'Error al listar productos');
-      return { items: normalizeProductos(payload) };
+      const payload = await parseApiResponse<unknown>(response, 'Error al listar productos');
+      return { items: normalizeProductos(payload), meta: normalizeMeta(payload) };
     },
 
     async findByBarcode(barcode: string): Promise<Producto | null> {

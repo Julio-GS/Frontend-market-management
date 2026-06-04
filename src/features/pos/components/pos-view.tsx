@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import {
   Card,
   CardContent,
@@ -28,7 +29,6 @@ import {
 } from "lucide-react";
 
 import { usePosState } from "@/features/pos/hooks/use-pos-state";
-import { formatARS } from "@/features/pos/utils/format-currency";
 import type { Producto } from "../../../lib/api/productos-api";
 
 import { PosCartTable, PosCartEmpty } from "./cart/cart-table";
@@ -37,7 +37,16 @@ import { PosPaymentDialog } from "./checkout/payment-dialog";
 import { PosCreditNoteDialog, type CreditNote } from "./credit-note/credit-note-dialog";
 import { PosSplitTicketDialog } from "./cart/split-ticket-dialog";
 import { PrecioManualInput } from "./checkout/precio-manual-input";
-import { normalizeProductData } from "../hooks/use-pos-state.utils";
+import {
+  getNextHighlightedIndex,
+  normalizeProductData,
+} from "../hooks/use-pos-state.utils";
+import { PosSearchResultsList } from "./pos-search-results-list";
+import {
+  getSearchStateAfterEscape,
+  getSelectedProductFromKeyboard,
+  shouldHandleGlobalSearchShortcut,
+} from "./pos-view.keyboard";
 import { buildDraftStatusCopy } from "@/features/sales/ui/pos/pos-copy-semantics";
 
 export function PosView() {
@@ -47,6 +56,7 @@ export function PosView() {
     activeTicketId,
     searchQuery,
     searchResults,
+    searchError,
     isSearching,
     checkoutStatus,
     ticketItems,
@@ -64,7 +74,7 @@ export function PosView() {
     precioManualValue,
     precioManualError,
     setSearchQuery,
-    addToCart,
+    selectProductForCart,
     updateQuantity,
     removeItem,
     setActiveTicketId,
@@ -82,6 +92,10 @@ export function PosView() {
   const [creditNoteOpen, setCreditNoteOpen] = useState(false);
   const [appliedCredit, setAppliedCredit] = useState<CreditNote | null>(null);
   const [splitOpen, setSplitOpen] = useState(false);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [highlightedIndex, setHighlightedIndex] = useState(-1);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const listboxId = useId();
 
   const creditApplied = appliedCredit ? appliedCredit.remaining : 0;
   const totalBeforeCredit = subtotal - totalDiscounts + taxes;
@@ -93,16 +107,76 @@ export function PosView() {
   });
 
   function handleProductSelect(product: Producto) {
-    const normalized = normalizeProductData(product);
+    selectProductForCart(product);
+    setSearchQuery("");
+    setIsSearchOpen(false);
+    setHighlightedIndex(-1);
+  }
 
-    if (normalized.requierePrecioManual) {
-      // delegamos al hook: al agregar sin precio, el hook abre flujo manual.
-      addToCart(product);
+  useEffect(() => {
+    setHighlightedIndex(-1);
+    setIsSearchOpen(searchResults.length > 0 && searchQuery.trim().length > 0);
+  }, [searchQuery, searchResults]);
+
+  useEffect(() => {
+    const onGlobalKeyDown = (event: globalThis.KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (
+        !shouldHandleGlobalSearchShortcut({
+          key: event.key,
+          ctrlKey: event.ctrlKey,
+          metaKey: event.metaKey,
+          target,
+        })
+      ) {
+        return;
+      }
+      event.preventDefault();
+      inputRef.current?.focus();
+    };
+
+    window.addEventListener("keydown", onGlobalKeyDown);
+    return () => window.removeEventListener("keydown", onGlobalKeyDown);
+  }, []);
+
+  function handleSearchKeyDown(event: ReactKeyboardEvent<HTMLInputElement>) {
+    if (!isSearchOpen || searchResults.length === 0) {
+      const escapeState = getSearchStateAfterEscape(event.key);
+      if (escapeState.shouldCloseSearch) {
+        setIsSearchOpen(false);
+        setHighlightedIndex(escapeState.nextHighlightedIndex);
+      }
       return;
     }
 
-    addToCart(product);
-    setSearchQuery("");
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const navigationKey = event.key;
+      setHighlightedIndex((prev) =>
+        getNextHighlightedIndex({
+          currentIndex: prev,
+          key: navigationKey,
+          resultCount: searchResults.length,
+        })
+      );
+      return;
+    }
+
+    if (event.key === "Enter") {
+      event.preventDefault();
+      const selected = getSelectedProductFromKeyboard(searchResults, highlightedIndex);
+      if (selected) {
+        handleProductSelect(selected);
+      }
+      return;
+    }
+
+    const escapeState = getSearchStateAfterEscape(event.key);
+    if (escapeState.shouldCloseSearch) {
+      event.preventDefault();
+      setIsSearchOpen(false);
+      setHighlightedIndex(escapeState.nextHighlightedIndex);
+    }
   }
 
   return (
@@ -113,10 +187,16 @@ export function PosView() {
             <div className="flex flex-row items-center gap-4 relative">
               <Barcode className="mt-4 h-5 w-5 -translate-y-1/2 text-muted-foreground align-middle" />
               <Input
+                ref={inputRef}
                 placeholder="Escanear codigo de barras o buscar producto..."
                 className="h-12 pl-12 align-middle text-base bg-background border-input"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={handleSearchKeyDown}
+                role="combobox"
+                aria-expanded={isSearchOpen}
+                aria-controls={listboxId}
+                aria-activedescendant={highlightedIndex >= 0 ? `pos-search-option-${highlightedIndex}` : undefined}
               />
               {isSearching ? (
                 <Loader2 className="absolute right-3 top-1/2 h-5 w-5 -translate-y-1/2 animate-spin text-muted-foreground" />
@@ -124,31 +204,25 @@ export function PosView() {
                 <Search className="absolute right-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
               )}
             </div>
-            {searchResults.length > 0 && searchQuery && (
-              <div className="absolute z-50 mt-1 max-h-60 w-full overflow-auto rounded-md border border-border bg-card shadow-md">
-                {searchResults.map((product) => {
-                  const normalized = normalizeProductData(product);
-
-                  return (
-                    <button
-                      key={product.id}
-                      className="flex w-full items-center justify-between px-4 py-2 text-left hover:bg-muted"
-                      onClick={() => handleProductSelect(product)}
-                    >
-                      <div className="flex flex-col">
-                        <span className="text-sm font-medium text-card-foreground">
-                          {normalized.name}
-                        </span>
-                        <span className="font-mono text-xs text-muted-foreground">
-                          {normalized.barcode}
-                        </span>
-                      </div>
-                      <span className="font-mono text-sm font-semibold text-card-foreground">
-                        {formatARS(normalized.unitPrice)}
-                      </span>
-                    </button>
-                  );
-                })}
+            {searchQuery.trim().length > 0 && !isSearching && searchResults.length === 0 && searchError.length === 0 && (
+              <p className="mt-2 rounded-md border border-border bg-muted/40 p-2 text-sm text-muted-foreground">
+                No se encontraron productos para la búsqueda.
+              </p>
+            )}
+            {isSearchOpen && (
+              <PosSearchResultsList
+                listboxId={listboxId}
+                query={searchQuery}
+                highlightedIndex={highlightedIndex}
+                products={searchResults}
+                onSelect={handleProductSelect}
+              />
+            )}
+            {searchError.length > 0 && (
+              <div className="mt-2 rounded-md border border-amber-300 bg-amber-50 p-2 text-xs text-amber-900">
+                {searchError.map((message) => (
+                  <p key={message}>{message}</p>
+                ))}
               </div>
             )}
           </CardContent>
@@ -180,6 +254,7 @@ export function PosView() {
               size="sm"
               className="h-9 gap-1.5 border-border text-xs"
               onClick={() => setSplitOpen(true)}
+              disabled
             >
               <SplitSquareVertical className="h-3.5 w-3.5" />
               {draftCopy.splitCtaLabel}
@@ -189,6 +264,7 @@ export function PosView() {
               size="sm"
               className="h-9 gap-1.5 border-border text-xs"
               onClick={() => setCreditNoteOpen(true)}
+              disabled
             >
               <ReceiptText className="h-3.5 w-3.5" />
               Nota de Credito
